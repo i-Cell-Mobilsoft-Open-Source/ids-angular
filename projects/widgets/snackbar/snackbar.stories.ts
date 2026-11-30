@@ -17,7 +17,7 @@ function dynamicSnackbarOptionsFactory(args: Partial<IdsSnackbarDefaultOptions>)
     variant: args && args.variant ? args.variant : 'dark',
     position: args && args.position ? args.position : 'bottom-center',
     newestAtStartPosition: true,
-    viewportMargin: 16,
+    viewportMargin: 0,
   };
 }
 

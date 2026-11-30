@@ -30,6 +30,6 @@ export function IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY(): (Required<IdsSnackbarDefa
     variant: IdsSnackbarVariant.DARK,
     position: IdsSnackbarPosition.BOTTOM_CENTER,
     newestAtStartPosition: false,
-    viewportMargin: 16,
+    viewportMargin: 0,
   };
 }

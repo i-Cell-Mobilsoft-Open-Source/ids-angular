@@ -155,7 +155,7 @@ function optionElement(index: number): HTMLElement {
 }
 
 function clearButton(): HTMLButtonElement | null {
-  return element.querySelector<HTMLButtonElement>('.ids-autocomplete-suffix button');
+  return element.querySelector<HTMLButtonElement>('.ids-autocomplete__indicators > ids-clear-value button');
 }
 
 function chipLabels(): string[] {
@@ -288,8 +288,12 @@ describe('IdsAutocompleteComponent rendering', () => {
 });
 
 describe('IdsAutocompleteComponent opening and closing', () => {
-  it('should open on focus with the custom panel class and the chevron up', async() => {
+  it('should not open on focus, but open on a search key with the custom panel class and the chevron up', async() => {
     input().focus();
+    await render();
+    expect(panel()).toBeNull();
+
+    press('a');
     await render();
 
     expect(panel()).not.toBeNull();

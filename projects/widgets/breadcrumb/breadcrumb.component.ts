@@ -51,20 +51,35 @@ export class IdsBreadcrumbComponent extends ComponentBaseWithDefaults<IdsBreadcr
   // While measuring, every item is rendered so that its natural width can be read
   protected _measuring = signal(true);
 
+  // The hierarchy with stable item identities: an equal item at the same position keeps its previous object,
+  // so a hierarchy rebuilt from new objects does not re-create the rendered items (they are tracked by identity)
+  protected _items = linkedSignal<IdsBreadcrumbHierarchyType[], IdsBreadcrumbHierarchyType[]>({
+    source: this.hierarchy,
+    computation: (hierarchy, previous) => {
+      const previousItems = previous?.value ?? [];
+      const items = hierarchy.map((item, index) => {
+        const previousItem = previousItems[index];
+        return previousItem && this._isSameItem(previousItem, item) && !hierarchy.includes(previousItem) ? previousItem : item;
+      });
+      const unchanged = items.length === previousItems.length && items.every((item, index) => item === previousItems[index]);
+      return unchanged ? previousItems : items;
+    },
+  });
+
   // Items whose label is clipped and therefore needs a tooltip; entries of removed items are dropped
   protected _clippedItems = linkedSignal<IdsBreadcrumbHierarchyType[], ReadonlySet<IdsBreadcrumbHierarchyType>>({
-    source: this.hierarchy,
+    source: this._items,
     computation: (hierarchy, previous) => new Set([...(previous?.value ?? [])].filter((item) => hierarchy.includes(item))),
   });
 
   // The breadcrumbs that are currently visible in the breadcrumb component
   protected _breadcrumbs = computed<IdsBreadcrumbHierarchyType[]>(() =>
-    this.hierarchy().slice(this._effectiveTruncationIndex()),
+    this._items().slice(this._effectiveTruncationIndex()),
   );
 
   // The breadcrumbs that are currently truncated and shown on overlay
   protected _truncation = computed<IdsBreadcrumbHierarchyType[]>(() =>
-    this.hierarchy().slice(0, this._effectiveTruncationIndex()),
+    this._items().slice(0, this._effectiveTruncationIndex()),
   );
 
   protected _hostClasses = computed(() => this._getHostClasses([
@@ -84,9 +99,9 @@ export class IdsBreadcrumbComponent extends ComponentBaseWithDefaults<IdsBreadcr
   private _truncationIndex = signal(0);
   private _effectiveTruncationIndex = computed(() => (this._measuring() ? 0 : this._truncationIndex()));
 
-  // Item widths depend only on these, so a new hierarchy array with the same labels does not need a new measurement
+  // Item widths depend only on these, so a new items array with the same labels does not need a new measurement
   private _measurementKey = computed(() => [
-    this.hierarchy().map((item) => item.label).join('\u0000'),
+    this._items().map((item) => item.label).join('\u0000'),
     this.size(),
     this.dividerType(),
     this.variant(),
@@ -170,7 +185,7 @@ export class IdsBreadcrumbComponent extends ComponentBaseWithDefaults<IdsBreadcr
 
   private _layout(): void {
     const widths = this._widths;
-    const itemCount = this.hierarchy().length;
+    const itemCount = this._items().length;
     if (!widths || itemCount < 2) {
       this._truncationIndex.set(0);
       return;
@@ -186,5 +201,9 @@ export class IdsBreadcrumbComponent extends ComponentBaseWithDefaults<IdsBreadcr
     }
 
     this._truncationIndex.set(calcTruncationIndex(widths, itemCount, availableWidth));
+  }
+
+  private _isSameItem(item: IdsBreadcrumbHierarchyType, other: IdsBreadcrumbHierarchyType): boolean {
+    return item.label === other.label && item.path === other.path && !!item.disabled === !!other.disabled;
   }
 }

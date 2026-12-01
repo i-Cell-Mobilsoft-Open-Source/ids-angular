@@ -61,5 +61,47 @@
       "hu": "Az átmeneti értesítés stílusváltozata."
     },
     "type": "IdsSnackbarVariantType"
+  },
+  "size": {
+    "description": {
+      "en": "Snackbar size used by buttons without a size override. Defaults to the application-wide snackbar size.",
+      "hu": "A külön méretbeállítás nélküli gombok által örökölt méret. Alapértéke az alkalmazásszintű Snackbar méret."
+    },
+    "type": "IdsSizeType"
+  },
+  "actionButtonAppearance": {
+    "description": {
+      "en": "Appearance of action buttons.",
+      "hu": "A műveleti gombok megjelenése."
+    },
+    "type": "IdsButtonAppearanceType"
+  },
+  "actionButtonSize": {
+    "description": {
+      "en": "Action button size. Inherits the snackbar size unless overridden.",
+      "hu": "A műveleti gombok mérete. Felülírás hiányában a Snackbar méretét örökli."
+    },
+    "type": "IdsSizeType | undefined"
+  },
+  "closeButtonSize": {
+    "description": {
+      "en": "Size of the label or icon close button. Inherits the snackbar size unless overridden.",
+      "hu": "A feliratos vagy ikonos bezárógomb mérete. Felülírás hiányában a Snackbar méretét örökli."
+    },
+    "type": "IdsSizeType | undefined"
+  },
+  "closeLabelButtonAppearance": {
+    "description": {
+      "en": "Appearance of the close button when a label is provided.",
+      "hu": "A feliratos bezárógomb megjelenése."
+    },
+    "type": "IdsButtonAppearanceType"
+  },
+  "closeIconButtonAppearance": {
+    "description": {
+      "en": "Appearance of the icon close button.",
+      "hu": "Az ikonos bezárógomb megjelenése."
+    },
+    "type": "IdsIconButtonAppearanceType"
   }
 }

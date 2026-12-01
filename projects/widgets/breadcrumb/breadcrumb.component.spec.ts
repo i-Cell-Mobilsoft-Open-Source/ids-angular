@@ -85,6 +85,7 @@ interface BreadcrumbInternals {
   _truncationIndex: () => number;
   _widths: unknown;
   _clippedItems: () => ReadonlySet<IdsBreadcrumbHierarchyType>;
+  _items: () => IdsBreadcrumbHierarchyType[];
   _handleResize(): void;
   _layout(): void;
 }
@@ -593,6 +594,80 @@ describe('IdsBreadcrumbComponent clipped items', () => {
     await render();
 
     expect(internals()._clippedItems().size).toBe(0);
+  });
+});
+
+describe('IdsBreadcrumbComponent item identity', () => {
+  it('should not re-create the items when the hierarchy is rebuilt from equal objects', async() => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation();
+    await create();
+    const itemsBefore = Array.from(list().children);
+    const linksBefore = links();
+
+    host.items = hierarchy.map((item) => ({ ...item }));
+    await render();
+
+    expect(Array.from(list().children)).toEqual(itemsBefore);
+    links().forEach((link, index) => expect(link).toBe(linksBefore[index]));
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('NG0956'));
+  });
+
+  it('should keep the clipped items when the hierarchy is rebuilt from equal objects', async() => {
+    await create();
+    clip(links()[0], true);
+    resizeTarget(links()[0]);
+    await render();
+
+    host.items = hierarchy.map((item) => ({ ...item }));
+    await render();
+
+    expect(internals()._clippedItems().has(hierarchy[0])).toBe(true);
+  });
+
+  it('should keep the unchanged leading items when only the last item changes', async() => {
+    jest.spyOn(console, 'warn').mockImplementation();
+    await create();
+    const linksBefore = links();
+
+    host.items = [
+      ...hierarchy.slice(0, -1).map((item) => ({ ...item })),
+      { label: 'Specs', path: '/specs' },
+    ];
+    await render();
+
+    links().forEach((link, index) => expect(link).toBe(linksBefore[index]));
+    expect(element.querySelector('[idsBreadcrumbPage]')?.textContent?.trim()).toBe('Specs');
+  });
+
+  it('should use the new item when it differs from the previous one', async() => {
+    jest.spyOn(console, 'warn').mockImplementation();
+    await create();
+    const changed = { ...hierarchy[0], disabled: true };
+
+    host.items = [
+      changed,
+      ...hierarchy.slice(1),
+    ];
+    await render();
+
+    expect(internals()._items()[0]).toBe(changed);
+    expect(links()[0].hasAttribute('aria-disabled')).toBe(true);
+  });
+
+  it('should not duplicate an item that moved to another position', async() => {
+    jest.spyOn(console, 'warn').mockImplementation();
+    await create();
+    const [first] = hierarchy;
+
+    host.items = [
+      { ...first },
+      first,
+    ];
+    await render();
+
+    const items = internals()._items();
+    expect(items[0]).not.toBe(items[1]);
+    expect(items[1]).toBe(first);
   });
 });
 

@@ -5,7 +5,6 @@ export const IdsIconButtonVariant = {
   BRAND: 'brand',
   LIGHT: 'light',
   DARK: 'dark',
-  INFO: 'info',
   SUCCESS: 'success',
   WARNING: 'warning',
   ERROR: 'error',

@@ -61,6 +61,7 @@ export default {
           autoClose: props.autoClose,
           actions: props.actions,
           icon: props.icon,
+          useDefaultIcon: props.useDefaultIcon,
           closeButtonLabel: props.closeButtonLabel,
           urgent: props.urgent,
         });
@@ -92,6 +93,9 @@ export default {
     icon: {
       control: 'text',
     },
+    useDefaultIcon: {
+      control: 'boolean',
+    },
     closeButtonLabel: {
       control: 'text',
     },
@@ -109,6 +113,7 @@ export default {
     message: 'This is a snackbar!',
     variant: 'dark',
     allowDismiss: true,
+    useDefaultIcon: true,
     autoClose: true,
     actions: [],
   },

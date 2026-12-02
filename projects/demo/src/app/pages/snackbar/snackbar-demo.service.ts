@@ -24,6 +24,7 @@ type SnackbarInputControls = {
   closeIconButtonAppearance: IdsIconButtonAppearanceType,
   variant: IdsSnackbarVariantType,
   icon: string | undefined,
+  useDefaultIcon: boolean,
   allowDismiss: boolean,
   closeButtonLabel: string | undefined,
   autoClose: boolean,
@@ -32,6 +33,7 @@ type SnackbarInputControls = {
 
 type SnackbarHelperControls = {
   useAction: boolean,
+  useCustomIcon: boolean,
   size: IdsSizeType,
   position: IdsSnackbarPositionType,
   newestAtStartPosition: boolean
@@ -109,11 +111,17 @@ export class SnackbarDemoService {
       description: this._widgetDocs.getDescription(
         SNACKBAR_DOCS_PATH,
         'icon',
-        'Custom icon for snackbar. Overwites default icon. Default icon depends on variant.',
+        'Custom icon for snackbar. An empty string hides the icon. Ignored in this demo unless useCustomIcon is enabled.',
       ),
       type: 'string',
       default: '-',
       demoDefault: '',
+    },
+    useDefaultIcon: {
+      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'useDefaultIcon'),
+      type: 'boolean | undefined',
+      default: true,
+      control: DemoControl.SWITCH,
     },
     allowDismiss: {
       description: this._widgetDocs.getDescription(
@@ -159,6 +167,12 @@ export class SnackbarDemoService {
   };
 
   public helperControlConfig: DemoControlConfig<SnackbarHelperControls> = {
+    useCustomIcon: {
+      description: 'Pass the icon field explicitly, including an empty string. Disable to omit the icon and try useDefaultIcon.',
+      type: 'boolean',
+      default: false,
+      control: DemoControl.SWITCH,
+    },
     useAction: {
       description: 'Whether the snackbar is urgent or not. It changes the role of the snackbar.',
       type: 'boolean',
@@ -247,7 +261,8 @@ export class SnackbarDemoService {
       closeButtonSize: this.model.closeButtonSize === 'inherit' ? undefined : this.model.closeButtonSize,
       closeLabelButtonAppearance: this.model.closeLabelButtonAppearance,
       closeIconButtonAppearance: this.model.closeIconButtonAppearance,
-      icon: this.model.icon,
+      icon: this.helperModel.useCustomIcon ? this.model.icon : undefined,
+      useDefaultIcon: this.model.useDefaultIcon,
       variant: this.model.variant,
       actions: this.helperModel.useAction ? this._customActions : undefined,
       allowDismiss: this.model.allowDismiss,

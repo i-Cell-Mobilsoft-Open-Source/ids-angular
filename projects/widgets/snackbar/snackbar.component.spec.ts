@@ -1,8 +1,102 @@
 import { IDS_SNACKBAR_DEFAULT_CONFIG } from './snackbar-defaults';
 import { IdsSnackbarComponent } from './snackbar.component';
+import { IdsSnackbarVariantType } from './types/snackbar-variant.type';
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IdsSize } from '@i-cell/ids-angular/core';
+
+describe('IdsSnackbarComponent icons', () => {
+  let fixture: ComponentFixture<IdsSnackbarComponent>;
+  const variants: [IdsSnackbarVariantType, string | null][] = [
+    [
+      'dark',
+      null,
+    ],
+    [
+      'info',
+      'information-circle-outline',
+    ],
+    [
+      'success',
+      'done-circle-outline',
+    ],
+    [
+      'warning',
+      'warning-outline',
+    ],
+    [
+      'error',
+      'alert-circle-outline',
+    ],
+  ];
+
+  function leadingIcon(): Element | null {
+    return fixture.nativeElement.querySelector('.ids-snackbar__leading-element ids-icon');
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [IdsSnackbarComponent] });
+    fixture = TestBed.createComponent(IdsSnackbarComponent);
+    fixture.componentRef.setInput('message', 'Icon test');
+  });
+
+  it.each(variants)('preserves the default icon for %s when the flag is omitted, true or undefined', (variant, icon) => {
+    fixture.componentRef.setInput('variant', variant);
+    fixture.detectChanges();
+    expect(leadingIcon()?.getAttribute('fontIcon') ?? null).toBe(icon);
+    for (const useDefaultIcon of [
+      true,
+      undefined,
+    ]) {
+      fixture.componentRef.setInput('useDefaultIcon', useDefaultIcon);
+      fixture.detectChanges();
+      expect(leadingIcon()?.getAttribute('fontIcon') ?? null).toBe(icon);
+    }
+  });
+
+  it.each(variants)('supports disabling defaults, custom icons and empty icons for %s', (variant) => {
+    fixture.componentRef.setInput('variant', variant);
+    for (const useDefaultIcon of [
+      true,
+      false,
+    ]) {
+      fixture.componentRef.setInput('useDefaultIcon', useDefaultIcon);
+      fixture.componentRef.setInput('icon', 'warning-outline');
+      fixture.detectChanges();
+      expect(leadingIcon()?.getAttribute('fontIcon')).toBe('warning-outline');
+      fixture.componentRef.setInput('icon', '');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.ids-snackbar__leading-element')).toBeNull();
+    }
+    fixture.componentRef.setInput('icon', undefined);
+    fixture.componentRef.setInput('allowDismiss', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.ids-snackbar__leading-element')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[idsIconButton] ids-icon')?.getAttribute('fontIcon')).toBe('close');
+  });
+
+  it('updates icons when the flag, variant or custom icon changes', () => {
+    fixture.componentRef.setInput('useDefaultIcon', false);
+    fixture.detectChanges();
+    expect(leadingIcon()).toBeNull();
+    fixture.componentRef.setInput('useDefaultIcon', true);
+    fixture.detectChanges();
+    expect(leadingIcon()?.getAttribute('fontIcon')).toBe('information-circle-outline');
+    fixture.componentRef.setInput('variant', 'success');
+    fixture.detectChanges();
+    expect(leadingIcon()?.getAttribute('fontIcon')).toBe('done-circle-outline');
+    fixture.componentRef.setInput('icon', 'warning-outline');
+    fixture.componentRef.setInput('useDefaultIcon', false);
+    fixture.detectChanges();
+    expect(leadingIcon()?.getAttribute('fontIcon')).toBe('warning-outline');
+    fixture.componentRef.setInput('icon', undefined);
+    fixture.detectChanges();
+    expect(leadingIcon()).toBeNull();
+    fixture.componentRef.setInput('useDefaultIcon', undefined);
+    fixture.detectChanges();
+    expect(leadingIcon()?.getAttribute('fontIcon')).toBe('done-circle-outline');
+  });
+});
 
 describe('IdsSnackbarComponent button configuration', () => {
   let fixture: ComponentFixture<IdsSnackbarComponent>;

@@ -64,6 +64,9 @@ export class IdsSnackbarComponent extends ComponentBaseWithDefaults<IdsSnackbarD
   public message = input.required<string>();
   public variant = input<IdsSnackbarVariantType | undefined>();
   public icon = input<string | undefined>();
+  public useDefaultIcon = input<boolean, boolean | undefined>(true, {
+    transform: (value) => (value === undefined ? true : coerceBooleanAttribute(value)),
+  });
 
   protected _variant = computed(() => this.variant() ?? IdsSnackbarVariant.INFO);
   public actions = input<IdsSnackbarAction[] | undefined>([]);
@@ -114,7 +117,7 @@ export class IdsSnackbarComponent extends ComponentBaseWithDefaults<IdsSnackbarD
     }
   });
 
-  protected _safeIcon = computed(() => this.icon() ?? this._defaultIcon());
+  protected _safeIcon = computed(() => this.icon() ?? (this.useDefaultIcon() ? this._defaultIcon() : null));
 
   protected _onMouseEnter(): void {
     this._stopTimer();

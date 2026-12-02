@@ -36,10 +36,17 @@
   },
   "icon": {
     "description": {
-      "en": "Custom icon for snackbar. Overwites default icon. Default icon depends on variant.",
-      "hu": "Egyedi ikon, amely felülírja a stílusváltozathoz tartozó alapértelmezett ikont."
+      "en": "Custom icon for snackbar, regardless of useDefaultIcon. An empty string hides the icon. When omitted, the variant's default icon is used if useDefaultIcon is enabled.",
+      "hu": "Egyedi ikon a useDefaultIcon értékétől függetlenül. Üres string esetén nem jelenik meg ikon. Ha nincs megadva, a stílusváltozat alapértelmezett ikonja jelenik meg, amennyiben a useDefaultIcon engedélyezett."
     },
     "type": "string"
+  },
+  "useDefaultIcon": {
+    "description": {
+      "en": "Whether to use the variant's default icon when no icon is provided. Defaults to true. The dark variant has no default icon. Does not affect the close button icon.",
+      "hu": "A stílusváltozat alapértelmezett ikonjának használata, ha nincs megadva egyedi ikon. Alapértéke true. A dark változatnak nincs alapértelmezett ikonja. A bezárógomb ikonját nem befolyásolja."
+    },
+    "type": "boolean | undefined"
   },
   "message": {
     "description": {

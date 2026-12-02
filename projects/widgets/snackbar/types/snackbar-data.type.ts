@@ -13,6 +13,8 @@ export interface IdsSnackbarData {
   closeIconButtonAppearance?: IdsIconButtonAppearanceType
   variant?: IdsSnackbarVariantType
   icon?: string
+  /** Use the variant's default icon when no icon is provided. Defaults to true. */
+  useDefaultIcon?: boolean
   actions?: IdsSnackbarAction[]
   allowDismiss?: boolean
   closeButtonLabel?: string

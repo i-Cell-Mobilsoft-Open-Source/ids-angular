@@ -13,6 +13,13 @@
     },
     "type": "EventEmitter<void>"
   },
+  "autoFocus": {
+    "description": {
+      "en": "Whether the first focusable element of the panel is focused when the panel opens. Defaults to true.",
+      "hu": "Nyitáskor a panel első fókuszálható elemére kerüljön-e a fókusz. Alapértelmezetten igaz."
+    },
+    "type": "boolean"
+  },
   "open": {
     "description": {
       "en": "Whether the overlay panel is open or not. Two-way bindable.",

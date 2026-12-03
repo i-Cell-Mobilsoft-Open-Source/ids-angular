@@ -1399,6 +1399,19 @@
           "SEARCH": "Search"
         }
       },
+      "ICON_ONLY_NESTED": {
+        "TITLE": "Icon-only side navigation with three levels",
+        "DESCRIPTION": "Only icons are shown (hasLabel is false) and the active indicator is on. Expandable items open their children in an overlay panel; the third level expands inline inside the panel.",
+        "CONTENT": {
+          "SECTION": "Menu",
+          "HOME": "Home",
+          "COMPONENTS": "Components",
+          "AVATAR": "Avatar",
+          "NAVIGATION": "Navigation",
+          "CURRENT": "Current page",
+          "SEARCH": "Search"
+        }
+      },
       "SEMANTIC": {
         "TITLE": "Semantic side navigation",
         "DESCRIPTION": "Use ul[idsSideNavSection] and li[idsSideNavItem] for semantic list markup. Nested children in li elements are provided via an ng-template marked with #idsSideNavItemChildren.",

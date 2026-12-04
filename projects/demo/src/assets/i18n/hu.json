@@ -1731,7 +1731,7 @@
       },
       "CLEARABLE": {
         "TITLE": "Érték törlése",
-        "DESCRIPTION": "A clearable beállítással a dátum egy kattintással törölhető a mezőből.",
+        "DESCRIPTION": "Az idsInput clearable beállításával a dátum egy kattintással törölhető a mezőből.",
         "CONTENT": {
           "CLEAR": "Törlés"
         }

@@ -34,7 +34,7 @@ class TestHostComponent {
   public readonly = signal(false);
 }
 
-describe('IdsDatepickerTriggerComponent clear value', () => {
+describe('IdsDatepicker with clearable idsInput', () => {
   let fixture: ComponentFixture<TestHostComponent>;
   let host: TestHostComponent;
   let input: HTMLInputElement;
@@ -67,12 +67,15 @@ describe('IdsDatepickerTriggerComponent clear value', () => {
     expect(clearButton()).toBeNull();
   });
 
-  it('should render the clear button next to the calendar button when the field has a value', () => {
-    const indicators = fixture.nativeElement.querySelector('.ids-datepicker__indicators');
+  it('should render the clear button in the infix after the input, and the calendar button in the suffix', () => {
+    const infix: HTMLElement = fixture.nativeElement.querySelector('.ids-form-field__infix');
+    const suffix: HTMLElement = fixture.nativeElement.querySelector('.ids-form-field__suffix');
 
     expect(clearButton()).not.toBeNull();
-    expect(indicators.querySelector('ids-clear-value')).not.toBeNull();
-    expect(indicators.querySelector('button[aria-haspopup]')).not.toBeNull();
+    expect(input.nextElementSibling?.matches('ids-clear-value')).toBe(true);
+    expect(infix.querySelector('ids-clear-value')).not.toBeNull();
+    expect(suffix.querySelector('ids-clear-value')).toBeNull();
+    expect(suffix.querySelector('ids-datepicker-trigger button[aria-haspopup]')).not.toBeNull();
   });
 
   it('should hide the clear button when the field is empty', () => {
@@ -143,6 +146,10 @@ describe('IdsDatepickerTriggerComponent clear value', () => {
     expect(host.control.value).toBeNull();
   });
 
+  it('should fall back to the datepicker intl label when no aria label is given', () => {
+    expect(clearButton()!.getAttribute('aria-label')).toBe('Clear');
+  });
+
   it('should use the configured aria label', () => {
     host.ariaLabelClear.set('Remove date');
     detect();
@@ -179,7 +186,7 @@ describe('IdsDatepickerTriggerComponent readonly', () => {
     host.readonly.set(true);
     detect();
 
-    const calendarButton: HTMLButtonElement = fixture.nativeElement.querySelector('.ids-datepicker__indicators button[aria-haspopup]');
+    const calendarButton: HTMLButtonElement = fixture.nativeElement.querySelector('ids-datepicker-trigger button[aria-haspopup]');
     calendarButton.click();
     detect();
 

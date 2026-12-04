@@ -1,25 +1,16 @@
-<span class="ids-datepicker__indicators">
-  @if (datepicker().clearable() && !_parent.readonly() && datepicker().hasInputValue()) {
-    <ids-clear-value
-      [label]="datepicker().ariaLabelClear() || _intl.clearButtonLabel"
-      [disabled]="_parent.disabled()"
-      (clear)="_handleClearValue()"
-    />
-  }
-  <button
-    type="button"
-    idsIconButton
-    allowCustomContent
-    aria-haspopup="true"
-    variant="surface"
-    [size]="size()"
-    [disabled]="_parent.disabled() || _parent.readonly()"
-    [attr.aria-label]="ariaLabel() || _intl.triggerButtonLabel"
-    [attr.aria-expanded]="datepicker() ? datepicker().opened() : null"
-    (click)="datepicker().open()"
-  >
-    <ng-content select="[slot='icon']">
-      <ids-icon aria-hidden="true" fontIcon="calendar-month-outline" [attr.alt]="ariaLabel() || _intl.triggerButtonLabel" />
-    </ng-content>
-  </button>
-</span>
+<button
+  type="button"
+  idsIconButton
+  allowCustomContent
+  aria-haspopup="true"
+  variant="surface"
+  [size]="size()"
+  [disabled]="_parent.disabled() || _parent.readonly()"
+  [attr.aria-label]="ariaLabel() || _intl.triggerButtonLabel"
+  [attr.aria-expanded]="datepicker() ? datepicker().opened() : null"
+  (click)="datepicker().open()"
+>
+  <ng-content select="[slot='icon']">
+    <ids-icon aria-hidden="true" fontIcon="calendar-month-outline" [attr.alt]="ariaLabel() || _intl.triggerButtonLabel" />
+  </ng-content>
+</button>

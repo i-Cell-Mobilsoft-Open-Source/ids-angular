@@ -1,14 +1,17 @@
 import { IDS_INPUT_DEFAULT_CONFIG, IDS_INPUT_DEFAULT_CONFIG_FACTORY, IdsInputDefaultConfig } from './input-defaults';
+import { IdsInputClearHandler } from './tokens/input-clear-handler';
 import { IdsInputType } from './types/input.type';
 
+import { IdsClearValueComponent } from '../../common/clear-value/clear-value.component';
 import { AbstractErrorStateMatcher } from '../../common/error/error-state';
 import { AbstractSuccessStateMatcher } from '../../common/success/success-state';
 import { formFieldControlClass, IdsFormFieldControl } from '../form-field/form-field-control';
+import { IdsFormFieldComponent } from '../form-field/form-field.component';
 import { IDS_FORM_FIELD_CONTROL } from '../form-field/tokens/form-field-control';
 
-import { AfterViewInit, computed, Directive, effect, ElementRef, inject, input, isDevMode } from '@angular/core';
+import { AfterViewInit, booleanAttribute, ComponentRef, computed, Directive, effect, ElementRef, inject, input, isDevMode, OnDestroy, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ControlEvent, StatusChangeEvent } from '@angular/forms';
+import { ControlEvent, StatusChangeEvent, ValueChangeEvent } from '@angular/forms';
 
 const defaultConfig = IDS_INPUT_DEFAULT_CONFIG_FACTORY();
 
@@ -45,9 +48,10 @@ const IDS_INPUT_INVALID_TYPES: IdsInputType[] = [
     '[attr.readonly]': 'readonly() ? "" : null',
     '(focus)': '_focusChanged(true)',
     '(blur)': '_focusChanged(false)',
+    '(input)': '_checkInputValue()',
   },
 })
-export class IdsInputDirective extends IdsFormFieldControl<IdsInputDefaultConfig> implements AfterViewInit {
+export class IdsInputDirective extends IdsFormFieldControl<IdsInputDefaultConfig> implements AfterViewInit, OnDestroy {
   protected override get _hostName(): string {
     return 'input';
   }
@@ -56,7 +60,12 @@ export class IdsInputDirective extends IdsFormFieldControl<IdsInputDefaultConfig
 
   protected readonly _defaultConfig = this._getDefaultConfig(defaultConfig, IDS_INPUT_DEFAULT_CONFIG);
 
+  private readonly _clearHandler = inject(IdsInputClearHandler, { self: true, optional: true });
+  private readonly _formField = inject(IdsFormFieldComponent, { optional: true });
+  private _clearButtonRef: ComponentRef<IdsClearValueComponent> | null = null;
+
   private _focused = false;
+  private _hasInputValue = signal(false);
 
   public name = input<string>();
   public type = input<IdsInputType>('text');
@@ -64,20 +73,55 @@ export class IdsInputDirective extends IdsFormFieldControl<IdsInputDefaultConfig
   public readonly errorStateMatcher = input<AbstractErrorStateMatcher>(inject(this._defaultConfig.errorStateMatcher));
   public readonly successStateMatcher = input<AbstractSuccessStateMatcher>(inject(this._defaultConfig.successStateMatcher));
 
+  public readonly clearable = input(this._defaultConfig.clearable, { transform: booleanAttribute });
+  public readonly ariaLabelClear = input<string>('');
+  public readonly hasInputValue = computed(() => (this._clearHandler ? this._clearHandler.hasInputValue() : this._hasInputValue()));
+  public readonly showClearButton = computed(() => this.clearable() && !this.readonly() && this.hasInputValue());
+  public readonly clearButtonLabel = computed(() => this.ariaLabelClear() || this._clearHandler?.clearButtonLabel || '');
+
   protected _hostClasses = computed(() => this._getHostClasses([], [formFieldControlClass]));
 
   private _validateTypeEffect = effect(() => {
     this._validateType(this.type());
   });
 
+  /** Renders the clear button into the form field's infix container (after the input) */
+  private _clearButtonEffect = effect(() => {
+    const container = this._formField?.infixContainer();
+    const show = this.showClearButton();
+    const label = this.clearButtonLabel();
+    const disabled = this.disabled();
+
+    if (!container) {
+      return;
+    }
+
+    untracked(() => {
+      if (show && !this._clearButtonRef) {
+        this._clearButtonRef = container.createComponent(IdsClearValueComponent);
+        this._clearButtonRef.instance.clear.subscribe(() => this.clear());
+      } else if (!show && this._clearButtonRef) {
+        this._destroyClearButton();
+      }
+
+      this._clearButtonRef?.setInput('label', label);
+      this._clearButtonRef?.setInput('disabled', disabled);
+    });
+  });
+
   public ngAfterViewInit(): void {
     queueMicrotask(() => {
       const control = this.ngControl()?.control;
+      this._checkInputValue();
       if (control) {
         this._disabled.set(control.status === 'DISABLED');
         control.events.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((event) => this.updateControlState(event));
       }
     });
+  }
+
+  public ngOnDestroy(): void {
+    this._destroyClearButton();
   }
 
   private _validateType(type: IdsInputType): void {
@@ -88,6 +132,32 @@ export class IdsInputDirective extends IdsFormFieldControl<IdsInputDefaultConfig
 
   public focus(options?: FocusOptions): void {
     this._elementRef.nativeElement.focus(options);
+  }
+
+  public clear(): void {
+    if (this.disabled() || this.readonly()) {
+      return;
+    }
+
+    if (this._clearHandler) {
+      this._clearHandler.clear();
+    } else {
+      const element = this._elementRef.nativeElement;
+      element.value = '';
+      // let the element's value accessor (DefaultValueAccessor, NumberValueAccessor, ...) propagate the change
+      element.dispatchEvent(new Event('input'));
+      this.ngControl()?.control?.markAsTouched();
+    }
+    this.focus();
+  }
+
+  private _destroyClearButton(): void {
+    this._clearButtonRef?.destroy();
+    this._clearButtonRef = null;
+  }
+
+  protected _checkInputValue(): void {
+    this._hasInputValue.set(this._elementRef.nativeElement.value.length > 0);
   }
 
   protected _focusChanged(isFocused: boolean): void {
@@ -102,6 +172,9 @@ export class IdsInputDirective extends IdsFormFieldControl<IdsInputDefaultConfig
 
     if (event instanceof StatusChangeEvent) {
       this._disabled.set(event.status === 'DISABLED');
+    }
+    if (event instanceof ValueChangeEvent) {
+      this._checkInputValue();
     }
   }
 

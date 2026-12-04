@@ -10,7 +10,6 @@ export interface IdsDatepickerDefaultConfig {
   appearance?: IdsOverlayPanelAppearanceType,
   allowAdjacentMonthSelection?: boolean,
   yearsPerPage?: number,
-  clearable?: boolean,
 }
 
 export const IDS_DATEPICKER_DEFAULT_CONFIG = new InjectionToken<IdsDatepickerDefaultConfig>(
@@ -27,6 +26,5 @@ export function IDS_DATEPICKER_DEFAULT_CONFIG_FACTORY(): Required<IdsDatepickerD
     appearance: IdsOverlayPanelAppearance.ELEVATED,
     allowAdjacentMonthSelection: true,
     yearsPerPage: DEFAULT_YEARS_PER_PAGE,
-    clearable: false,
   };
 }

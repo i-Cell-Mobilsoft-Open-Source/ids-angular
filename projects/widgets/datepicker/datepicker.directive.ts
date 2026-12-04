@@ -1,5 +1,6 @@
 import { IdsCalendarComponent } from './calendar/calendar.component';
 import { IDS_DATEPICKER_DEFAULT_CONFIG, IDS_DATEPICKER_DEFAULT_CONFIG_FACTORY, IdsDatepickerDefaultConfig } from './datepicker-defaults';
+import { IdsDatepickerIntl } from './datepicker-intl';
 import { datepickerConnectedPositions } from './datepicker-positions';
 import { IDS_DATE_FORMATTER } from './tokens/date-formatter';
 import { IDS_DATE_PARSER } from './tokens/date-parser';
@@ -8,7 +9,7 @@ import { IdsDatepickerViewType } from './types/datepicker-view';
 import { afterNextRender, booleanAttribute, ComponentRef, computed, Directive, effect, ElementRef, forwardRef, inject, Injector, input, OnChanges, output, signal, SimpleChanges, ViewContainerRef } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator, ValidatorFn, Validators } from '@angular/forms';
 import { compareDates, deserializeDate, DirectiveBaseWithDefaults, equalDates, getValidDateOrNull, isValidDate } from '@i-cell/ids-angular/core';
-import { IdsFormFieldComponent } from '@i-cell/ids-angular/forms';
+import { IdsFormFieldComponent, IdsInputClearHandler } from '@i-cell/ids-angular/forms';
 import { IdsOverlayPanelAppearanceType, IdsOverlayRef, IdsOverlayService } from '@i-cell/ids-angular/overlay-panel';
 import { filter, Observable, Subscription } from 'rxjs';
 
@@ -27,6 +28,10 @@ const defaultConfig = IDS_DATEPICKER_DEFAULT_CONFIG_FACTORY();
       useExisting: forwardRef(() => IdsDatepickerDirective),
       multi: true,
     },
+    {
+      provide: IdsInputClearHandler,
+      useExisting: forwardRef(() => IdsDatepickerDirective),
+    },
   ],
   host: {
     '(input)': '_handleInput($event)',
@@ -36,7 +41,7 @@ const defaultConfig = IDS_DATEPICKER_DEFAULT_CONFIG_FACTORY();
   exportAs: 'idsDatepicker',
 })
 export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepickerDefaultConfig>
-  implements OnChanges, ControlValueAccessor, Validator {
+  implements OnChanges, ControlValueAccessor, Validator, IdsInputClearHandler {
 
   protected override _defaultConfig = this._getDefaultConfig(defaultConfig, IDS_DATEPICKER_DEFAULT_CONFIG);
   protected override _hostClasses = signal('');
@@ -46,6 +51,7 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
   private _parent = inject(IdsFormFieldComponent);
   private _overlay = inject(IdsOverlayService);
   private _injector = inject(Injector);
+  private _intl = inject(IdsDatepickerIntl);
 
   public formatter = input(inject(IDS_DATE_FORMATTER));
   public parser = input(inject(IDS_DATE_PARSER));
@@ -56,8 +62,6 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
   public minDate = input(null, { transform: (value: unknown) => getValidDateOrNull(deserializeDate(value)) });
   public maxDate = input(null, { transform: (value: unknown) => getValidDateOrNull(deserializeDate(value)) });
   public yearsPerPage = input(this._validateYearsPerPage(this._defaultConfig.yearsPerPage), { transform: this._validateYearsPerPage });
-  public ariaLabelClear = input<string>('');
-  public clearable = input(this._defaultConfig.clearable, { transform: booleanAttribute });
   public hasInputValue = computed(() => this._hasInputValue());
 
   private _hasInputValue = signal(false);
@@ -110,6 +114,10 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
   private _componentRef: ComponentRef<IdsCalendarComponent> | null = null;
 
   private _overlayCloseSub = Subscription.EMPTY;
+
+  public get clearButtonLabel(): string {
+    return this._intl.clearButtonLabel;
+  }
 
   public get value(): Date | null {
     return deserializeDate(this._parent.controlDir()?.value);
@@ -171,10 +179,6 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
     this._onValidatorChange = fn;
   }
   // #endregion
-
-  public focus(options?: FocusOptions): void {
-    this._elementRef.nativeElement.focus(options);
-  }
 
   public clear(): void {
     if (this._parent.disabled() || this._parent.readonly()) {

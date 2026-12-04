@@ -1742,7 +1742,7 @@
       },
       "CLEARABLE": {
         "TITLE": "Clear value",
-        "DESCRIPTION": "With the clearable setting, the date can be cleared from the field with a single click.",
+        "DESCRIPTION": "With the clearable setting of idsInput, the date can be cleared from the field with a single click.",
         "CONTENT": {
           "CLEAR": "Clear"
         }

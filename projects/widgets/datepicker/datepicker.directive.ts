@@ -5,7 +5,7 @@ import { IDS_DATE_FORMATTER } from './tokens/date-formatter';
 import { IDS_DATE_PARSER } from './tokens/date-parser';
 import { IdsDatepickerViewType } from './types/datepicker-view';
 
-import { afterNextRender, booleanAttribute, ComponentRef, Directive, effect, ElementRef, forwardRef, inject, Injector, input, OnChanges, output, signal, SimpleChanges, ViewContainerRef } from '@angular/core';
+import { afterNextRender, booleanAttribute, ComponentRef, computed, Directive, effect, ElementRef, forwardRef, inject, Injector, input, OnChanges, output, signal, SimpleChanges, ViewContainerRef } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator, ValidatorFn, Validators } from '@angular/forms';
 import { compareDates, deserializeDate, DirectiveBaseWithDefaults, equalDates, getValidDateOrNull, isValidDate } from '@i-cell/ids-angular/core';
 import { IdsFormFieldComponent } from '@i-cell/ids-angular/forms';
@@ -56,6 +56,11 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
   public minDate = input(null, { transform: (value: unknown) => getValidDateOrNull(deserializeDate(value)) });
   public maxDate = input(null, { transform: (value: unknown) => getValidDateOrNull(deserializeDate(value)) });
   public yearsPerPage = input(this._validateYearsPerPage(this._defaultConfig.yearsPerPage), { transform: this._validateYearsPerPage });
+  public ariaLabelClear = input<string>('');
+  public clearable = input(this._defaultConfig.clearable, { transform: booleanAttribute });
+  public hasInputValue = computed(() => this._hasInputValue());
+
+  private _hasInputValue = signal(false);
 
   private _inputChanges = effect(() => {
     const min = this.minDate();
@@ -167,8 +172,25 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
   }
   // #endregion
 
+  public focus(options?: FocusOptions): void {
+    this._elementRef.nativeElement.focus(options);
+  }
+
+  public clear(): void {
+    if (this._parent.disabled() || this._parent.readonly()) {
+      return;
+    }
+
+    this._setInputValue(null);
+    this._isValid.set(true);
+    this._onChange(null);
+    this._onTouched();
+    this._parent.controlDir()?.control?.updateValueAndValidity();
+    this._componentRef?.setInput('value', null);
+  }
+
   public open(): void {
-    if (this.opened() || this._parent.disabled()) {
+    if (this.opened() || this._parent.disabled() || this._parent.readonly()) {
       return;
     }
 
@@ -235,7 +257,10 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
   }
 
   protected _handleInput(event: Event): void {
-    const parsed = this.parser()((event.target as HTMLInputElement).value);
+    const text = (event.target as HTMLInputElement).value;
+    this._hasInputValue.set(text.length > 0);
+
+    const parsed = this.parser()(text);
     this._isValid.set(this._isValidValue(parsed));
 
     const date = getValidDateOrNull(parsed);
@@ -266,7 +291,9 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
   }
 
   private _setInputValue(value: unknown): void {
-    this._elementRef.nativeElement.value = isValidDate(value) ? this.formatter()(value) : '';
+    const text = isValidDate(value) ? this.formatter()(value) : '';
+    this._elementRef.nativeElement.value = text;
+    this._hasInputValue.set(text.length > 0);
   }
 
   private _disposeOverlay(): void {

@@ -13,6 +13,20 @@
     },
     "type": "IdsOverlayPanelAppearanceType"
   },
+  "ariaLabelClear": {
+    "description": {
+      "en": "Tooltip label and aria-label attribute for the clear button of the datepicker.",
+      "hu": "A mező törlését végző gomb tooltip címkéje és aria-label attribútuma."
+    },
+    "type": "string"
+  },
+  "clearable": {
+    "description": {
+      "en": "Whether the datepicker is clearable or not. The button is rendered by ids-datepicker-trigger.",
+      "hu": "Engedélyezi a mező törlését. A gombot az ids-datepicker-trigger jeleníti meg."
+    },
+    "type": "boolean"
+  },
   "formatter": {
     "description": {
       "en": "Function used to format a Date value into the text shown in the input.",

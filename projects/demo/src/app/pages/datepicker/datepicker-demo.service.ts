@@ -19,6 +19,7 @@ const DATEPICKER_TRIGGER_DOCS_PATH = 'datepicker/trigger/datepicker-trigger.comp
 const FORM_FIELD_DOCS_PATH = 'forms/components/form-field/form-field.component.docs.json';
 const DATEPICKER_DOCS_PATH = 'datepicker/datepicker.directive.docs.json';
 const DATEPICKER_TRIGGER_SLOTS_DOCS_PATH = 'datepicker/trigger/datepicker-trigger.component.slots.docs.json';
+const INPUT_DOCS_PATH = 'forms/components/input/input.directive.docs.json';
 
 const formFieldDefaultConfig = IDS_FORM_FIELD_DEFAULT_CONFIG_FACTORY();
 const datepickerDefaultConfig = IDS_DATEPICKER_DEFAULT_CONFIG_FACTORY();
@@ -34,6 +35,11 @@ type DatepickerInputControls = {
   view: IdsDatepickerViewType,
   allowAdjacentMonthSelection: boolean,
   yearsPerPage: number,
+  clearable: boolean,
+  ariaLabelClear: string,
+  disabled: boolean,
+  required: boolean,
+  readonly: boolean,
 };
 
 @Injectable()
@@ -107,6 +113,57 @@ export class DatepickerDemoService {
       type: 'number',
       default: datepickerDefaultConfig.yearsPerPage,
       control: DemoControl.NUMBER,
+    },
+    clearable: {
+      description: this._widgetDocs.getDescription(DATEPICKER_DOCS_PATH, 'clearable', 'Whether the datepicker shows a clear button.'),
+      type: 'boolean',
+      default: datepickerDefaultConfig.clearable,
+      control: DemoControl.SWITCH,
+    },
+    ariaLabelClear: {
+      description: this._widgetDocs.getDescription(
+        DATEPICKER_DOCS_PATH,
+        'ariaLabelClear',
+        'Tooltip label and aria-label for the clear button.',
+      ),
+      type: 'string',
+      default: '',
+      demoDefault: 'clear',
+      control: DemoControl.TEXT,
+    },
+    disabled: {
+      description: this._widgetDocs.getDescription([
+        DATEPICKER_DOCS_PATH,
+        INPUT_DOCS_PATH,
+      ], 'disabled', 'Whether the input is disabled or not.'),
+      type: 'boolean',
+      default: false,
+      control: DemoControl.SWITCH,
+      onModelChange: (isDisabled?: boolean) => {
+        if (isDisabled) {
+          this.control.disable();
+        } else {
+          this.control.enable();
+        }
+      },
+    },
+    required: {
+      description: this._widgetDocs.getDescription([
+        DATEPICKER_DOCS_PATH,
+        INPUT_DOCS_PATH,
+      ], 'required', 'Whether the input is required or not.'),
+      type: 'boolean',
+      default: false,
+      control: DemoControl.SWITCH,
+    },
+    readonly: {
+      description: this._widgetDocs.getDescription([
+        DATEPICKER_DOCS_PATH,
+        INPUT_DOCS_PATH,
+      ], 'readonly', 'Whether the input is readonly or not.'),
+      type: 'boolean',
+      default: false,
+      control: DemoControl.SWITCH,
     },
   };
 
@@ -203,6 +260,7 @@ export class DatepickerDemoService {
 
     this.input = '';
     this.nestedScrollInput = '';
+    this.control.enable();
     this.control.setValue('');
   }
 

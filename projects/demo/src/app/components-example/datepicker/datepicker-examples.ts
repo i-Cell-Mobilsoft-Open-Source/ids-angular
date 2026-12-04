@@ -1,4 +1,5 @@
 import { DatepickerAppearanceExampleComponent } from './datepicker-appearance-example/datepicker-appearance-example.component';
+import { DatepickerClearableExampleComponent } from './datepicker-clearable-example/datepicker-clearable-example.component';
 import { DatepickerFormControlExampleComponent } from './datepicker-form-control-example/datepicker-form-control-example.component';
 import { DatepickerMinMaxExampleComponent } from './datepicker-min-max-example/datepicker-min-max-example.component';
 import { DatepickerNgModelExampleComponent } from './datepicker-ng-model-example/datepicker-ng-model-example.component';
@@ -105,6 +106,18 @@ export const DATEPICKER_EXAMPLES: IdsExampleDef[] = [
       {
         HTMLpath: `${samplesFolder}/datepicker-weekend-validator-example/datepicker-weekend-validator-example.component.html`,
         TSpath: `${samplesFolder}/datepicker-weekend-validator-example/datepicker-weekend-validator-example.component.ts`,
+      },
+    ],
+  },
+  {
+    id: 'datepicker-clearable',
+    title: 'EXAMPLES.DATEPICKER.CLEARABLE.TITLE',
+    description: 'EXAMPLES.DATEPICKER.CLEARABLE.DESCRIPTION',
+    component: DatepickerClearableExampleComponent,
+    files: [
+      {
+        HTMLpath: `${samplesFolder}/datepicker-clearable-example/datepicker-clearable-example.component.html`,
+        TSpath: `${samplesFolder}/datepicker-clearable-example/datepicker-clearable-example.component.ts`,
       },
     ],
   },

@@ -36,10 +36,17 @@
   },
   "icon": {
     "description": {
-      "en": "Custom icon for snackbar. Overwites default icon. Default icon depends on variant.",
-      "hu": "Egyedi ikon, amely felülírja a stílusváltozathoz tartozó alapértelmezett ikont."
+      "en": "Custom icon for snackbar, regardless of useDefaultIcon. An empty string hides the icon. When omitted, the variant's default icon is used if useDefaultIcon is enabled.",
+      "hu": "Egyedi ikon a useDefaultIcon értékétől függetlenül. Üres string esetén nem jelenik meg ikon. Ha nincs megadva, a stílusváltozat alapértelmezett ikonja jelenik meg, amennyiben a useDefaultIcon engedélyezett."
     },
     "type": "string"
+  },
+  "useDefaultIcon": {
+    "description": {
+      "en": "Whether to use the variant's default icon when no icon is provided. Defaults to true. The dark variant has no default icon. Does not affect the close button icon.",
+      "hu": "A stílusváltozat alapértelmezett ikonjának használata, ha nincs megadva egyedi ikon. Alapértéke true. A dark változatnak nincs alapértelmezett ikonja. A bezárógomb ikonját nem befolyásolja."
+    },
+    "type": "boolean | undefined"
   },
   "message": {
     "description": {
@@ -61,5 +68,47 @@
       "hu": "Az átmeneti értesítés stílusváltozata."
     },
     "type": "IdsSnackbarVariantType"
+  },
+  "size": {
+    "description": {
+      "en": "Snackbar size used by buttons without a size override. Defaults to the application-wide snackbar size.",
+      "hu": "A külön méretbeállítás nélküli gombok által örökölt méret. Alapértéke az alkalmazásszintű Snackbar méret."
+    },
+    "type": "IdsSizeType"
+  },
+  "actionButtonAppearance": {
+    "description": {
+      "en": "Appearance of action buttons.",
+      "hu": "A műveleti gombok megjelenése."
+    },
+    "type": "IdsButtonAppearanceType"
+  },
+  "actionButtonSize": {
+    "description": {
+      "en": "Action button size. Inherits the snackbar size unless overridden.",
+      "hu": "A műveleti gombok mérete. Felülírás hiányában a Snackbar méretét örökli."
+    },
+    "type": "IdsSizeType | undefined"
+  },
+  "closeButtonSize": {
+    "description": {
+      "en": "Size of the label or icon close button. Inherits the snackbar size unless overridden.",
+      "hu": "A feliratos vagy ikonos bezárógomb mérete. Felülírás hiányában a Snackbar méretét örökli."
+    },
+    "type": "IdsSizeType | undefined"
+  },
+  "closeLabelButtonAppearance": {
+    "description": {
+      "en": "Appearance of the close button when a label is provided.",
+      "hu": "A feliratos bezárógomb megjelenése."
+    },
+    "type": "IdsButtonAppearanceType"
+  },
+  "closeIconButtonAppearance": {
+    "description": {
+      "en": "Appearance of the icon close button.",
+      "hu": "Az ikonos bezárógomb megjelenése."
+    },
+    "type": "IdsIconButtonAppearanceType"
   }
 }

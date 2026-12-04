@@ -13,8 +13,8 @@
         <button
           type="button"
           idsButton
-          [size]="_size.COMPACT"
-          [appearance]="_buttonAppearance.OUTLINED"
+          [size]="_actionButtonSize()"
+          [appearance]="_actionButtonAppearance()"
           [variant]="_buttonVariant()"
           (click)="callAction(action.action)"
         >
@@ -28,8 +28,8 @@
           role="button"
           aria-label="Close notification"
           idsButton
-          [size]="_size.COMPACT"
-          [appearance]="_buttonAppearance.OUTLINED"
+          [size]="_closeButtonSize()"
+          [appearance]="_closeLabelButtonAppearance()"
           [variant]="_buttonVariant()"
           (click)="close()"
         >
@@ -45,8 +45,8 @@
       role="button"
       aria-label="Close notification"
       idsIconButton
-      [size]="_size.COMPACT"
-      [appearance]="_iconButtonAppearance.STANDARD"
+      [size]="_closeButtonSize()"
+      [appearance]="_closeIconButtonAppearance()"
       [variant]="_buttonVariant()"
       (click)="close()"
     >

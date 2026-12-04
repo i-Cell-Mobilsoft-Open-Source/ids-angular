@@ -7,7 +7,9 @@ import { DemoMethodConfig } from '@demo-types/demo-method.type';
 import { convertEnumToStringArray } from '@demo-utils/convert-enum-to-string-array';
 import { getDefaultFromDemoConfig } from '@demo-utils/get-defaults-from-demo-config';
 import { getDemoApiTitle } from '@demo-utils/get-demo-api-title';
+import { IdsButtonAppearance, IdsButtonAppearanceType } from '@i-cell/ids-angular/button';
 import { IdsSize, IdsSizeType } from '@i-cell/ids-angular/core';
+import { IdsIconButtonAppearance, IdsIconButtonAppearanceType } from '@i-cell/ids-angular/icon-button';
 import { IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY, IdsSnackbarAction, IdsSnackbarPosition, IdsSnackbarPositionType, IdsSnackbarService, IdsSnackbarVariant, IdsSnackbarVariantType } from '@i-cell/ids-angular/snackbar';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -15,8 +17,14 @@ const SNACKBAR_DOCS_PATH = 'snackbar/snackbar.component.docs.json';
 
 type SnackbarInputControls = {
   message: string,
+  actionButtonAppearance: IdsButtonAppearanceType,
+  actionButtonSize: IdsSizeType | 'inherit',
+  closeButtonSize: IdsSizeType | 'inherit',
+  closeLabelButtonAppearance: IdsButtonAppearanceType,
+  closeIconButtonAppearance: IdsIconButtonAppearanceType,
   variant: IdsSnackbarVariantType,
   icon: string | undefined,
+  useDefaultIcon: boolean,
   allowDismiss: boolean,
   closeButtonLabel: string | undefined,
   autoClose: boolean,
@@ -25,6 +33,7 @@ type SnackbarInputControls = {
 
 type SnackbarHelperControls = {
   useAction: boolean,
+  useCustomIcon: boolean,
   size: IdsSizeType,
   position: IdsSnackbarPositionType,
   newestAtStartPosition: boolean
@@ -44,6 +53,47 @@ export class SnackbarDemoService {
   protected _areSnackbarsOpen = computed(() => this._snackbarService.snackbars().length > 0);
 
   public inputControlConfig: DemoControlConfig<SnackbarInputControls> = {
+    actionButtonAppearance: {
+      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'actionButtonAppearance'),
+      type: 'IdsButtonAppearanceType',
+      default: defaultConfig.actionButtonAppearance,
+      control: DemoControl.SELECT,
+      list: convertEnumToStringArray(IdsButtonAppearance),
+    },
+    actionButtonSize: {
+      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'actionButtonSize'),
+      type: 'IdsSizeType | undefined',
+      default: 'inherit',
+      control: DemoControl.SELECT,
+      list: [
+        'inherit',
+        ...convertEnumToStringArray(IdsSize),
+      ],
+    },
+    closeButtonSize: {
+      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'closeButtonSize'),
+      type: 'IdsSizeType | undefined',
+      default: 'inherit',
+      control: DemoControl.SELECT,
+      list: [
+        'inherit',
+        ...convertEnumToStringArray(IdsSize),
+      ],
+    },
+    closeLabelButtonAppearance: {
+      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'closeLabelButtonAppearance'),
+      type: 'IdsButtonAppearanceType',
+      default: defaultConfig.closeLabelButtonAppearance,
+      control: DemoControl.SELECT,
+      list: convertEnumToStringArray(IdsButtonAppearance),
+    },
+    closeIconButtonAppearance: {
+      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'closeIconButtonAppearance'),
+      type: 'IdsIconButtonAppearanceType',
+      default: defaultConfig.closeIconButtonAppearance,
+      control: DemoControl.SELECT,
+      list: convertEnumToStringArray(IdsIconButtonAppearance),
+    },
     message: {
       description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'message', 'Snackbar message'),
       type: 'string',
@@ -61,11 +111,17 @@ export class SnackbarDemoService {
       description: this._widgetDocs.getDescription(
         SNACKBAR_DOCS_PATH,
         'icon',
-        'Custom icon for snackbar. Overwites default icon. Default icon depends on variant.',
+        'Custom icon for snackbar. An empty string hides the icon. Ignored in this demo unless useCustomIcon is enabled.',
       ),
       type: 'string',
       default: '-',
       demoDefault: '',
+    },
+    useDefaultIcon: {
+      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'useDefaultIcon'),
+      type: 'boolean | undefined',
+      default: true,
+      control: DemoControl.SWITCH,
     },
     allowDismiss: {
       description: this._widgetDocs.getDescription(
@@ -111,6 +167,12 @@ export class SnackbarDemoService {
   };
 
   public helperControlConfig: DemoControlConfig<SnackbarHelperControls> = {
+    useCustomIcon: {
+      description: 'Pass the icon field explicitly, including an empty string. Disable to omit the icon and try useDefaultIcon.',
+      type: 'boolean',
+      default: false,
+      control: DemoControl.SWITCH,
+    },
     useAction: {
       description: 'Whether the snackbar is urgent or not. It changes the role of the snackbar.',
       type: 'boolean',
@@ -194,7 +256,13 @@ export class SnackbarDemoService {
   public openSnackbar(): void {
     this._snackbarService.add({
       message: this.model.message,
-      icon: this.model.icon,
+      actionButtonAppearance: this.model.actionButtonAppearance,
+      actionButtonSize: this.model.actionButtonSize === 'inherit' ? undefined : this.model.actionButtonSize,
+      closeButtonSize: this.model.closeButtonSize === 'inherit' ? undefined : this.model.closeButtonSize,
+      closeLabelButtonAppearance: this.model.closeLabelButtonAppearance,
+      closeIconButtonAppearance: this.model.closeIconButtonAppearance,
+      icon: this.helperModel.useCustomIcon ? this.model.icon : undefined,
+      useDefaultIcon: this.model.useDefaultIcon,
       variant: this.model.variant,
       actions: this.helperModel.useAction ? this._customActions : undefined,
       allowDismiss: this.model.allowDismiss,

@@ -21,6 +21,7 @@ import {
   coerceBooleanAttribute,
 } from '@i-cell/ids-angular/core';
 import { IdsIconComponent } from '@i-cell/ids-angular/icon';
+import { IdsTooltipDirective } from '@i-cell/ids-angular/tooltip';
 
 const defaultConfig = IDS_ICON_BUTTON_DEFAULT_CONFIG_FACTORY();
 
@@ -43,6 +44,7 @@ export class IdsIconButtonComponent extends ComponentBaseWithDefaults<IdsIconBut
   private readonly _parent = inject(IDS_ICON_BUTTON_PARENT, { optional: true });
   private _hostElement = inject<ElementRef<HTMLElement>>(ElementRef<HTMLElement>).nativeElement;
   private _routerLink = inject(RouterLink, { optional: true, self: true });
+  private _tooltip = inject(IdsTooltipDirective, { optional: true, self: true });
 
   protected readonly _defaultConfig = this._getDefaultConfig(defaultConfig, IDS_ICON_BUTTON_DEFAULT_CONFIG);
 
@@ -52,6 +54,11 @@ export class IdsIconButtonComponent extends ComponentBaseWithDefaults<IdsIconBut
   public variant = input<IdsIconButtonVariantType>(this._defaultConfig.variant);
   public disabled = input(false, { transform: coerceBooleanAttribute });
   public allowCustomContent = input(false, { transform: coerceBooleanAttribute });
+  public ariaLabel = input<string | null | undefined>(null, { alias: 'aria-label' });
+  public ariaLabelledby = input<string | null | undefined>(null, { alias: 'aria-labelledby' });
+
+  /** Attribute values written by this component, so they can be told apart from ones set via `[attr.*]` bindings. */
+  private _appliedAriaAttributes: Record<string, string | null> = {};
 
   protected _icons = contentChildren(IdsIconComponent);
 
@@ -83,6 +90,23 @@ export class IdsIconButtonComponent extends ComponentBaseWithDefaults<IdsIconBut
   constructor() {
     super();
 
+    // Attributes are written from an effect instead of host bindings, because a dynamic host binding would win over
+    // (and wipe) `[attr.aria-label]` / `[attr.aria-labelledby]` bindings that consumers put on the host element.
+    effect(() => {
+      const ariaLabel = this.ariaLabel();
+      const ariaLabelledby = this.ariaLabelledby();
+      const tooltipMessage = this._tooltip?.message();
+
+      this._syncAriaAttribute('aria-labelledby', ariaLabelledby || null, true);
+      // Explicit aria-label wins. Otherwise fall back to the tooltip text, unless the button is labelled another way.
+      if (ariaLabel) {
+        this._syncAriaAttribute('aria-label', ariaLabel, true);
+      } else {
+        const isLabelledElsewhere = Boolean(ariaLabelledby) || this._hasForeignAttribute('aria-labelledby');
+        this._syncAriaAttribute('aria-label', isLabelledElsewhere ? null : tooltipMessage || null, false);
+      }
+    });
+
     effect(() => {
       if (this._buttonType) {
         return;
@@ -96,6 +120,31 @@ export class IdsIconButtonComponent extends ComponentBaseWithDefaults<IdsIconBut
         this._enableLink(link);
       }
     });
+  }
+
+  /** Whether the host has a value for the attribute that was not written by this component. */
+  private _hasForeignAttribute(name: string): boolean {
+    const current = this._hostElement.getAttribute(name);
+    return current !== null && current !== this._appliedAriaAttributes[name];
+  }
+
+  /**
+   * Writes `value` to the attribute, or removes the value this component wrote earlier when `value` is null.
+   * Without `overrideForeign`, a value set by someone else (e.g. an `[attr.aria-label]` binding) is left untouched.
+   */
+  private _syncAriaAttribute(name: string, value: string | null, overrideForeign: boolean): void {
+    const isForeign = this._hasForeignAttribute(name);
+
+    if (value !== null && (overrideForeign || !isForeign)) {
+      this._hostElement.setAttribute(name, value);
+      this._appliedAriaAttributes[name] = value;
+      return;
+    }
+
+    if (value === null && !isForeign && this._appliedAriaAttributes[name] != null) {
+      this._hostElement.removeAttribute(name);
+    }
+    this._appliedAriaAttributes[name] = null;
   }
 
   private _disableLink(link: HTMLAnchorElement): void {

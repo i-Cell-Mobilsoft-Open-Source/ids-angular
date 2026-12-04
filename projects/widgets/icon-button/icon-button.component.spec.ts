@@ -8,6 +8,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, RouterLink } from '@angular/router';
 import { IdsSize, IdsSizeType } from '@i-cell/ids-angular/core';
 import { IdsIconComponent } from '@i-cell/ids-angular/icon';
+import { IdsTooltipDirective } from '@i-cell/ids-angular/tooltip';
 import { axe } from 'jest-axe';
 
 @Component({
@@ -138,6 +139,48 @@ class EmbeddedIconButtonHostComponent {}
 })
 class MinimalParentHostComponent {}
 
+@Component({
+  imports: [
+    IdsIconButtonComponent,
+    IdsIconComponent,
+    IdsTooltipDirective,
+  ],
+  template: `
+    <span id="external-label">External</span>
+    <button
+      idsIconButton
+      type="button"
+      [aria-label]="ariaLabel"
+      [aria-labelledby]="ariaLabelledby"
+      [idsTooltip]="tooltip"
+    >
+      <ids-icon fontIcon="search" />
+    </button>
+  `,
+})
+class AriaLabelHostComponent {
+  public ariaLabel: string | null = null;
+  public ariaLabelledby: string | null = null;
+  public tooltip = '';
+}
+
+@Component({
+  imports: [
+    IdsIconButtonComponent,
+    IdsIconComponent,
+    IdsTooltipDirective,
+  ],
+  template: `
+    <button idsIconButton type="button" [attr.aria-label]="attrLabel" [idsTooltip]="tooltip">
+      <ids-icon fontIcon="search" />
+    </button>
+  `,
+})
+class AttrAriaLabelHostComponent {
+  public attrLabel: string | null = 'Bound label';
+  public tooltip = '';
+}
+
 async function render(fixture: ComponentFixture<unknown>): Promise<void> {
   fixture.detectChanges();
   await fixture.whenStable();
@@ -167,6 +210,8 @@ beforeEach(async() => {
       RouterLinkHostComponent,
       EmbeddedIconButtonHostComponent,
       MinimalParentHostComponent,
+      AriaLabelHostComponent,
+      AttrAriaLabelHostComponent,
     ],
     providers: [provideRouter([])],
   }).compileComponents();
@@ -460,6 +505,92 @@ describe('IdsIconButtonComponent accessibility', () => {
 
   it('should have no axe violations inside a parent', async() => {
     const fixture = await create(EmbeddedIconButtonHostComponent);
+
+    expect(await axe(fixture.nativeElement)).toHaveNoViolations();
+  });
+});
+
+describe('IdsIconButtonComponent accessible name', () => {
+  it('should render the aria-label input as attribute', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+    fixture.componentInstance.ariaLabel = 'Search';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Search');
+  });
+
+  it('should not render an aria-label without input and tooltip', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+
+    expect(buttonOf(fixture).hasAttribute('aria-label')).toBe(false);
+    expect(buttonOf(fixture).hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('should fall back to the tooltip message and follow its changes', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+    fixture.componentInstance.tooltip = 'Delete';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Delete');
+
+    fixture.componentInstance.tooltip = 'Remove';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Remove');
+
+    fixture.componentInstance.tooltip = '';
+    await render(fixture);
+
+    expect(buttonOf(fixture).hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('should prefer the explicit aria-label over the tooltip message', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+    fixture.componentInstance.tooltip = 'Delete';
+    fixture.componentInstance.ariaLabel = 'Delete item';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Delete item');
+
+    fixture.componentInstance.ariaLabel = null;
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Delete');
+  });
+
+  it('should render aria-labelledby and skip the tooltip fallback', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+    fixture.componentInstance.tooltip = 'Delete';
+    fixture.componentInstance.ariaLabelledby = 'external-label';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-labelledby')).toBe('external-label');
+    expect(buttonOf(fixture).hasAttribute('aria-label')).toBe(false);
+
+    fixture.componentInstance.ariaLabelledby = null;
+    await render(fixture);
+
+    expect(buttonOf(fixture).hasAttribute('aria-labelledby')).toBe(false);
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Delete');
+  });
+
+  it('should not override an aria-label set via attribute binding', async() => {
+    const fixture = await create(AttrAriaLabelHostComponent);
+    fixture.componentInstance.tooltip = 'Tooltip label';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Bound label');
+
+    fixture.componentInstance.attrLabel = 'Changed label';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Changed label');
+  });
+
+  it('should have no axe violations when named only by its tooltip', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+    fixture.componentInstance.tooltip = 'Delete';
+    await render(fixture);
 
     expect(await axe(fixture.nativeElement)).toHaveNoViolations();
   });

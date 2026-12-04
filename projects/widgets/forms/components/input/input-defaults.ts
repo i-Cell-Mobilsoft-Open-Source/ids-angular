@@ -21,6 +21,6 @@ export function IDS_INPUT_DEFAULT_CONFIG_FACTORY(): Required<IdsInputDefaultConf
   return {
     errorStateMatcher: ErrorStateMatcher,
     successStateMatcher: SuccessStateMatcher,
-    clearable: false,
+    clearable: true,
   };
 }

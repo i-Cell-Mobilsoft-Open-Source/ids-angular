@@ -155,7 +155,7 @@ function optionElement(index: number): HTMLElement {
 }
 
 function clearButton(): HTMLButtonElement | null {
-  return element.querySelector<HTMLButtonElement>('.ids-autocomplete-suffix button');
+  return element.querySelector<HTMLButtonElement>('.ids-autocomplete__indicators ids-clear-value button');
 }
 
 function chipLabels(): string[] {
@@ -288,8 +288,14 @@ describe('IdsAutocompleteComponent rendering', () => {
 });
 
 describe('IdsAutocompleteComponent opening and closing', () => {
-  it('should open on focus with the custom panel class and the chevron up', async() => {
+  it('should not open on focus, but on a click with the custom panel class and the chevron up', async() => {
     input().focus();
+    await render();
+
+    expect(panel()).toBeNull();
+    expect(element.querySelector('ids-icon[fontIcon="chevron-down"]')).not.toBeNull();
+
+    element.querySelector<HTMLElement>('.ids-form-field__field-wrapper__container')!.click();
     await render();
 
     expect(panel()).not.toBeNull();
@@ -600,6 +606,33 @@ describe('IdsAutocompleteComponent selection', () => {
     await render();
 
     expect(host.control.value).toBeNull();
+  });
+
+  it('should mark the control touched when clearing only the typed text', async() => {
+    await typeText('app');
+    host.trigger().clear();
+    await render();
+
+    expect(input().value).toBe('');
+    expect(host.control.touched).toBe(true);
+  });
+
+  it('should not clear when readonly or disabled', async() => {
+    await setValue('apple');
+    await set({ readonly: true });
+    host.trigger().clear();
+    await render();
+
+    expect(host.control.value).toBe('apple');
+
+    await set({ readonly: false });
+    host.control.disable();
+    await render();
+    host.trigger().clear();
+    await render();
+
+    expect(host.control.value).toBe('apple');
+    expect(input().value).toBe('Apple');
   });
 });
 

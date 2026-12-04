@@ -132,8 +132,13 @@ export class IdsAutocompleteTriggerDirective implements OnInit, OnDestroy {
   }
 
   public clear(): void {
+    if (this._disabled() || this._readonly()) {
+      return;
+    }
+
     this._clearSelection();
     this._updateInputValue('');
+    this.autocomplete().onTouched();
   }
 
   public removeOption(optionValue: IdsOptionValue): void {

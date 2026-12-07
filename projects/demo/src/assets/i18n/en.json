@@ -2052,7 +2052,7 @@
       },
       "VARIANTS": {
         "TITLE": "Icon button variants",
-        "DESCRIPTION": "Filled icon buttons with different color variants: primary (default), secondary, brand, surface, info, success, warning, error, light, and dark."
+        "DESCRIPTION": "Filled icon buttons with different color variants: primary (default), secondary, brand, surface, success, warning, error, light, and dark."
       },
       "SIZES": {
         "TITLE": "Icon button sizes",

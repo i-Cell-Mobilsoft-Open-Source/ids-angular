@@ -2041,7 +2041,7 @@
       },
       "VARIANTS": {
         "TITLE": "Icon button változatai",
-        "DESCRIPTION": "A filled icon button különböző színváltozatai: primary (alapértelmezett), secondary, brand, surface, info, success, warning, error, light és dark."
+        "DESCRIPTION": "A filled icon button különböző színváltozatai: primary (alapértelmezett), secondary, brand, surface, success, warning, error, light és dark."
       },
       "SIZES": {
         "TITLE": "Icon button méretei",

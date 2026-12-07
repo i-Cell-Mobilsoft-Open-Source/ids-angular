@@ -3,20 +3,20 @@
   <ids-form-field>
     <ids-label>{{ "EXAMPLES.DATEPICKER.COMMON.LABEL" | translate }}</ids-label>
     <input #dayPicker="idsDatepicker" idsInput idsDatepicker view="day" [(ngModel)]="day" />
-    <ids-datepicker-trigger idsSuffix [for]="dayPicker" />
+    <ids-datepicker-trigger idsFormFieldAction [for]="dayPicker" />
   </ids-form-field>
 
   <span>month</span>
   <ids-form-field>
     <ids-label>{{ "EXAMPLES.DATEPICKER.COMMON.LABEL" | translate }}</ids-label>
     <input #monthPicker="idsDatepicker" idsInput idsDatepicker view="month" [(ngModel)]="month" />
-    <ids-datepicker-trigger idsSuffix [for]="monthPicker" />
+    <ids-datepicker-trigger idsFormFieldAction [for]="monthPicker" />
   </ids-form-field>
 
   <span>year</span>
   <ids-form-field>
     <ids-label>{{ "EXAMPLES.DATEPICKER.COMMON.LABEL" | translate }}</ids-label>
     <input #yearPicker="idsDatepicker" idsInput idsDatepicker view="year" [(ngModel)]="year" />
-    <ids-datepicker-trigger idsSuffix [for]="yearPicker" />
+    <ids-datepicker-trigger idsFormFieldAction [for]="yearPicker" />
   </ids-form-field>
 </div>

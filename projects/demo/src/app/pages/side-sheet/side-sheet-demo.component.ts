@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { IdsButtonComponent } from '@i-cell/ids-angular/button';
 import { IdsDatepickerDirective, IdsDatepickerTriggerComponent } from '@i-cell/ids-angular/datepicker';
 import {
+  IdsFormFieldActionDirective,
   IdsFormFieldComponent,
   IdsInputDirective,
   IdsLabelDirective,
@@ -44,6 +45,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     IdsOptionComponent,
     IdsDatepickerDirective,
     IdsDatepickerTriggerComponent,
+    IdsFormFieldActionDirective,
     IdsSuffixDirective,
     IdsOverlayPanelComponent,
     IdsMenuItemComponent,

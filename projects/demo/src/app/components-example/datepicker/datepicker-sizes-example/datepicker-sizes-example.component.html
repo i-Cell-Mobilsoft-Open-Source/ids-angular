@@ -3,27 +3,27 @@
   <ids-form-field size="dense">
     <ids-label>{{ "EXAMPLES.DATEPICKER.COMMON.LABEL" | translate }}</ids-label>
     <input #densePicker="idsDatepicker" idsInput idsDatepicker [(ngModel)]="date" />
-    <ids-datepicker-trigger idsSuffix [for]="densePicker" />
+    <ids-datepicker-trigger idsFormFieldAction [for]="densePicker" />
   </ids-form-field>
 
   <span>compact</span>
   <ids-form-field size="compact">
     <ids-label>{{ "EXAMPLES.DATEPICKER.COMMON.LABEL" | translate }}</ids-label>
     <input #compactPicker="idsDatepicker" idsInput idsDatepicker [(ngModel)]="date" />
-    <ids-datepicker-trigger idsSuffix [for]="compactPicker" />
+    <ids-datepicker-trigger idsFormFieldAction [for]="compactPicker" />
   </ids-form-field>
 
   <span>comfortable</span>
   <ids-form-field size="comfortable">
     <ids-label>{{ "EXAMPLES.DATEPICKER.COMMON.LABEL" | translate }}</ids-label>
     <input #comfortablePicker="idsDatepicker" idsInput idsDatepicker [(ngModel)]="date" />
-    <ids-datepicker-trigger idsSuffix [for]="comfortablePicker" />
+    <ids-datepicker-trigger idsFormFieldAction [for]="comfortablePicker" />
   </ids-form-field>
 
   <span>spacious</span>
   <ids-form-field size="spacious">
     <ids-label>{{ "EXAMPLES.DATEPICKER.COMMON.LABEL" | translate }}</ids-label>
     <input #spaciousPicker="idsDatepicker" idsInput idsDatepicker [(ngModel)]="date" />
-    <ids-datepicker-trigger idsSuffix [for]="spaciousPicker" />
+    <ids-datepicker-trigger idsFormFieldAction [for]="spaciousPicker" />
   </ids-form-field>
 </div>

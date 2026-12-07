@@ -4,7 +4,7 @@
   <ids-form-field>
     <ids-label>{{ "EXAMPLES.DATEPICKER.COMMON.LABEL" | translate }}</ids-label>
     <input #dateField="ngModel" #datepicker="idsDatepicker" idsInput idsDatepicker name="date" required [(ngModel)]="date" />
-    <ids-datepicker-trigger idsSuffix [for]="datepicker" />
+    <ids-datepicker-trigger idsFormFieldAction [for]="datepicker" />
     <ids-error-message>
       <ids-error-def code="required">{{ "FORM_FIELD.ERROR.REQUIRED" | translate: { fieldName } }}</ids-error-def>
       <ids-error-def code="idsDateFormat">{{ "FORM_FIELD.ERROR.DATE_FORMAT" | translate: { fieldName } }}</ids-error-def>

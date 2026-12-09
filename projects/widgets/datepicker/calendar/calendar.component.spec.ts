@@ -5,33 +5,33 @@ import { IdsDatepickerViewType } from '../types/datepicker-view';
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+let fixture: ComponentFixture<IdsCalendarComponent>;
+
+async function render(view: IdsDatepickerViewType, yearsPerPage = 24): Promise<void> {
+  fixture = TestBed.createComponent(IdsCalendarComponent);
+  fixture.componentRef.setInput('value', new Date('2026-10-15T00:00:00'));
+  fixture.componentRef.setInput('size', 'comfortable');
+  fixture.componentRef.setInput('view', view);
+  fixture.componentRef.setInput('appearance', 'filled');
+  fixture.componentRef.setInput('allowAdjacentMonthSelection', true);
+  fixture.componentRef.setInput('yearsPerPage', yearsPerPage);
+  fixture.detectChanges();
+  await fixture.whenStable();
+}
+
+function grid(): HTMLElement {
+  return fixture.nativeElement.querySelector('[role="grid"]');
+}
+
+function rows(): HTMLElement[] {
+  return Array.from(grid().children) as HTMLElement[];
+}
+
+function cellRoles(row: HTMLElement): string[] {
+  return Array.from(row.children).map((cell) => cell.getAttribute('role') ?? '');
+}
+
 describe('IdsCalendarComponent grid semantics', () => {
-  let fixture: ComponentFixture<IdsCalendarComponent>;
-
-  async function render(view: IdsDatepickerViewType, yearsPerPage = 24): Promise<void> {
-    fixture = TestBed.createComponent(IdsCalendarComponent);
-    fixture.componentRef.setInput('value', new Date('2026-10-15T00:00:00'));
-    fixture.componentRef.setInput('size', 'comfortable');
-    fixture.componentRef.setInput('view', view);
-    fixture.componentRef.setInput('appearance', 'filled');
-    fixture.componentRef.setInput('allowAdjacentMonthSelection', true);
-    fixture.componentRef.setInput('yearsPerPage', yearsPerPage);
-    fixture.detectChanges();
-    await fixture.whenStable();
-  }
-
-  function grid(): HTMLElement {
-    return fixture.nativeElement.querySelector('[role="grid"]');
-  }
-
-  function rows(): HTMLElement[] {
-    return Array.from(grid().children) as HTMLElement[];
-  }
-
-  function cellRoles(row: HTMLElement): string[] {
-    return Array.from(row.children).map((cell) => cell.getAttribute('role') ?? '');
-  }
-
   it('renders the day view as a named grid with a header row and one row per week', async() => {
     await render('day');
 
@@ -102,5 +102,68 @@ describe('IdsCalendarComponent grid semantics', () => {
 
     expect(focused().getAttribute('aria-label')).toBe('22 October 2026');
     expect(focused().closest('[role="row"]')).not.toBe(grid().querySelector('[aria-label="15 October 2026"]')!.closest('[role="row"]'));
+  });
+});
+
+describe('IdsCalendarComponent selection state', () => {
+  function gridcells(): HTMLElement[] {
+    return Array.from(grid().querySelectorAll<HTMLElement>('[role="gridcell"]'));
+  }
+
+  function selectedCells(): HTMLElement[] {
+    return gridcells().filter((cell) => cell.getAttribute('aria-selected') === 'true');
+  }
+
+  async function setValue(value: Date | null): Promise<void> {
+    fixture.componentRef.setInput('value', value);
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  it.each([
+    { view: 'day' as const, label: '15' },
+    { view: 'month' as const, label: 'Oct' },
+    { view: 'year' as const, label: '2026' },
+  ])('marks only the selected $view gridcell with aria-selected="true"', async({ view, label }) => {
+    await render(view);
+
+    expect(selectedCells().length).toBe(1);
+    expect(selectedCells()[0].textContent!.trim()).toBe(label);
+    gridcells()
+      .filter((cell) => cell !== selectedCells()[0])
+      .forEach((cell) => expect(cell.getAttribute('aria-selected')).toBe('false'));
+  });
+
+  it.each([
+    'day',
+    'month',
+    'year',
+  ] as const)('no longer uses aria-pressed in the %s view', async(view) => {
+    await render(view);
+
+    expect(grid().querySelectorAll('[aria-pressed]').length).toBe(0);
+    expect(grid().querySelectorAll('button[aria-selected]').length).toBe(0);
+  });
+
+  it('follows value changes and clears the selection when the value is removed', async() => {
+    await render('day');
+
+    await setValue(new Date('2026-10-20T00:00:00'));
+    expect(selectedCells().map((cell) => cell.textContent!.trim())).toEqual(['20']);
+
+    await setValue(null);
+    expect(selectedCells().length).toBe(0);
+    expect(gridcells().every((cell) => cell.getAttribute('aria-selected') === 'false')).toBe(true);
+  });
+
+  it('does not select the same month of another year', async() => {
+    await render('month');
+
+    (fixture.nativeElement.querySelector('button[aria-label="Next year"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(grid().getAttribute('aria-label')).toBe('2027');
+    expect(selectedCells().length).toBe(0);
   });
 });

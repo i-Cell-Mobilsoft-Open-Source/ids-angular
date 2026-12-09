@@ -5,7 +5,7 @@ import {
   IdsFormFieldComponent,
   IdsInputDirective,
   IdsLabelDirective,
-  IdsSuffixDirective,
+  IdsFormFieldActionDirective,
 } from '@i-cell/ids-angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -20,7 +20,7 @@ const defaultPageSize = 24;
     IdsFormFieldComponent,
     IdsInputDirective,
     IdsLabelDirective,
-    IdsSuffixDirective,
+    IdsFormFieldActionDirective,
     TranslateModule,
   ],
   templateUrl: './datepicker-years-per-page-example.component.html',

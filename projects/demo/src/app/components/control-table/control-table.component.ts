@@ -10,7 +10,7 @@ import {
   IdsInputDirective,
   IdsOptionComponent,
   IdsOptionGroupComponent,
-  IdsSuffixDirective,
+  IdsFormFieldActionDirective,
 } from '@i-cell/ids-angular/forms';
 import { IdsSelectComponent } from '@i-cell/ids-angular/select';
 import { IdsSwitchComponent } from '@i-cell/ids-angular/switch';
@@ -33,7 +33,7 @@ const DEFAULT_CONTROL_TABLE_PADDING = 8;
     IdsCardHeaderComponent,
     IdsInputDirective,
     IdsDatepickerDirective,
-    IdsSuffixDirective,
+    IdsFormFieldActionDirective,
     IdsDatepickerTriggerComponent,
   ],
   templateUrl: './control-table.component.html',

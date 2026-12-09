@@ -3,7 +3,7 @@
 <ids-form-field class="max-w-80">
   <ids-label>{{ "EXAMPLES.DATEPICKER.COMMON.LABEL" | translate }}</ids-label>
   <input #datepicker="idsDatepicker" idsInput idsDatepicker [minDate]="minDate" [maxDate]="maxDate" [(ngModel)]="date" />
-  <ids-datepicker-trigger idsSuffix [for]="datepicker" />
+  <ids-datepicker-trigger idsFormFieldAction [for]="datepicker" />
   <ids-hint-message>{{ "EXAMPLES.DATEPICKER.MIN_MAX.CONTENT.HINT" | translate }}</ids-hint-message>
   <ids-error-message>
     <ids-error-def code="idsDateFormat">{{ "FORM_FIELD.ERROR.DATE_FORMAT" | translate: { fieldName } }}</ids-error-def>

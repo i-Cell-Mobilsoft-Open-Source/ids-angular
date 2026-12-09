@@ -8,7 +8,7 @@ import {
   IdsFormFieldComponent,
   IdsInputDirective,
   IdsLabelDirective,
-  IdsSuffixDirective,
+  IdsFormFieldActionDirective,
 } from '@i-cell/ids-angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -24,7 +24,7 @@ import { TranslateModule } from '@ngx-translate/core';
     IdsFormFieldComponent,
     IdsInputDirective,
     IdsLabelDirective,
-    IdsSuffixDirective,
+    IdsFormFieldActionDirective,
     TranslateModule,
   ],
   templateUrl: './datepicker-ng-model-example.component.html',

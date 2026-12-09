@@ -21,7 +21,7 @@
               [appearance]="_datepickerDemoService.datepickerModel.appearance"
               [(ngModel)]="_datepickerDemoService.input"
             />
-            <ids-datepicker-trigger idsSuffix [for]="datepicker1" />
+            <ids-datepicker-trigger idsFormFieldAction [for]="datepicker1" />
             <ids-error-message>
               <ids-error-def code="idsDateFormat">{{
                 "FORM_FIELD.ERROR.DATE_FORMAT" | translate: { fieldName: templateDrivenFieldName }
@@ -49,7 +49,7 @@
               [allowAdjacentMonthSelection]="_datepickerDemoService.datepickerModel.allowAdjacentMonthSelection"
               [formControl]="_datepickerDemoService.control"
             />
-            <ids-datepicker-trigger idsSuffix [for]="datepicker2">
+            <ids-datepicker-trigger idsFormFieldAction [for]="datepicker2">
               <ids-icon slot="icon" aria-hidden="true" alt="" fontIcon="event" />
             </ids-datepicker-trigger>
             <ids-error-message>

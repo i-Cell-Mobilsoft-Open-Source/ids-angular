@@ -1388,6 +1388,19 @@
           "SEARCH": "Keresés"
         }
       },
+      "ICON_ONLY_NESTED": {
+        "TITLE": "Csak ikonos oldalsó navigáció három szinttel",
+        "DESCRIPTION": "Csak az ikonok látszanak (hasLabel értéke false), az active indicator be van kapcsolva. A lenyitható elemek gyerekei overlay panelben nyílnak meg, a harmadik szint a panelen belül, inline nyílik le.",
+        "CONTENT": {
+          "SECTION": "Menü",
+          "HOME": "Kezdőlap",
+          "COMPONENTS": "Komponensek",
+          "AVATAR": "Avatar",
+          "NAVIGATION": "Navigáció",
+          "CURRENT": "Aktuális oldal",
+          "SEARCH": "Keresés"
+        }
+      },
       "SEMANTIC": {
         "TITLE": "Szemantikus oldalsó navigáció",
         "DESCRIPTION": "Használja az ul[idsSideNavSection] és li[idsSideNavItem] szelektorokat szemantikus lista markuphoz. A li elemek beágyazott gyermekei #idsSideNavItemChildren ng-template-ben adhatók meg.",

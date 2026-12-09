@@ -18,6 +18,7 @@ import {
 } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   computed,
   Component,
@@ -69,6 +70,7 @@ export class IdsOverlayPanelComponent extends ComponentBaseWithDefaults<IdsOverl
   public variant = input<IdsOverlayPanelVariantType>(this._defaultConfig.variant);
   public panelClasses = input<string>('');
   public width = input<string | number>();
+  public autoFocus = input<unknown, boolean>(true, { transform: booleanAttribute });
   public attached = output<void>();
   private readonly _overlayDir = viewChild(CdkConnectedOverlay);
 
@@ -88,7 +90,7 @@ export class IdsOverlayPanelComponent extends ComponentBaseWithDefaults<IdsOverl
     this._overlayPanelDestroyRef.onDestroy(() => this._unmarkOriginScrollAncestors());
 
     effect(() => {
-      if (this._focusTrap()) {
+      if (this._focusTrap() && this.autoFocus()) {
         this._focusTrap()?.focusTrap.focusInitialElementWhenReady({ preventScroll: true });
       }
     });

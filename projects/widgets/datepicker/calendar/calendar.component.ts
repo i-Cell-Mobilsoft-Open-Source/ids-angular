@@ -31,6 +31,9 @@ import { IdsOverlayPanelAppearanceType } from '@i-cell/ids-angular/overlay-panel
   hostDirectives: [CdkTrapFocus],
   host: {
     'class': 'ids-calendar-surface',
+    'role': 'dialog',
+    'aria-modal': 'true',
+    '[attr.aria-label]': '_intl.calendarLabel',
   },
 })
 export class IdsCalendarComponent extends ComponentBaseWithDefaults<object> implements OnInit {
@@ -40,7 +43,7 @@ export class IdsCalendarComponent extends ComponentBaseWithDefaults<object> impl
   }
 
   private _cdRef = inject(ChangeDetectorRef);
-  private _intl = inject(IdsDatepickerIntl);
+  protected _intl = inject(IdsDatepickerIntl);
 
   public value = input<Date | null>(null);
   public size = input.required<IdsSizeType>();

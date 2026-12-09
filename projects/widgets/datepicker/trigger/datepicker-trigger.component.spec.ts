@@ -1,5 +1,6 @@
 import { IdsDatepickerTriggerComponent } from './datepicker-trigger.component';
 
+import { IdsDatepickerIntl } from '../datepicker-intl';
 import { IdsDatepickerDirective } from '../datepicker.directive';
 
 import { OverlayContainer } from '@angular/cdk/overlay';
@@ -88,5 +89,41 @@ describe('IdsDatepickerTriggerComponent accessibility', () => {
 
     expect(host.picker().opened()).toBe(false);
     expect(triggerButton().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  describe('calendar dialog', () => {
+    function calendar(): HTMLElement {
+      return overlay.querySelector('ids-calendar')!;
+    }
+
+    async function openCalendar(): Promise<void> {
+      triggerButton().click();
+      await render();
+    }
+
+    it('exposes the calendar as a named modal dialog', async() => {
+      await openCalendar();
+
+      expect(calendar().getAttribute('role')).toBe('dialog');
+      expect(calendar().getAttribute('aria-modal')).toBe('true');
+      expect(calendar().getAttribute('aria-label')).toBe('Choose date');
+    });
+
+    it('updates the dialog name when the intl label changes', async() => {
+      await openCalendar();
+      const intl = TestBed.inject(IdsDatepickerIntl);
+
+      intl.calendarLabel = 'Pick a date';
+      intl.changes.next();
+      await render();
+
+      expect(calendar().getAttribute('aria-label')).toBe('Pick a date');
+    });
+
+    it('places only one dialog in the overlay', async() => {
+      await openCalendar();
+
+      expect(overlay.querySelectorAll('[role="dialog"]').length).toBe(1);
+    });
   });
 });

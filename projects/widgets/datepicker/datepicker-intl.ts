@@ -14,6 +14,8 @@ export class IdsDatepickerIntl {
 
   public triggerButtonLabel = 'Open calendar';
 
+  public calendarLabel = 'Choose date';
+
   public prevMonthLabel = 'Previous month';
   public nextMonthLabel = 'Next month';
 

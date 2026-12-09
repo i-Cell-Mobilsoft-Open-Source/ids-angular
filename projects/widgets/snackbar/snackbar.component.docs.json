@@ -71,44 +71,16 @@
   },
   "size": {
     "description": {
-      "en": "Snackbar size used by buttons without a size override. Defaults to the application-wide snackbar size.",
-      "hu": "A külön méretbeállítás nélküli gombok által örökölt méret. Alapértéke az alkalmazásszintű Snackbar méret."
-    },
-    "type": "IdsSizeType"
-  },
-  "actionButtonAppearance": {
-    "description": {
-      "en": "Appearance of action buttons.",
-      "hu": "A műveleti gombok megjelenése."
-    },
-    "type": "IdsButtonAppearanceType"
-  },
-  "actionButtonSize": {
-    "description": {
-      "en": "Action button size. Inherits the snackbar size unless overridden.",
-      "hu": "A műveleti gombok mérete. Felülírás hiányában a Snackbar méretét örökli."
+      "en": "Size of the snackbar, can be set per snackbar. All action and close buttons inherit it; button sizes cannot be set separately. Defaults to the application-wide size from IDS_SNACKBAR_DEFAULT_CONFIG.",
+      "hu": "A Snackbar mérete, snackbaronként állítható. Az összes műveleti és bezárógomb ezt örökli, a gombok mérete külön nem állítható. Alapértéke az IDS_SNACKBAR_DEFAULT_CONFIG alkalmazásszintű mérete."
     },
     "type": "IdsSizeType | undefined"
   },
-  "closeButtonSize": {
+  "appearance": {
     "description": {
-      "en": "Size of the label or icon close button. Inherits the snackbar size unless overridden.",
-      "hu": "A feliratos vagy ikonos bezárógomb mérete. Felülírás hiányában a Snackbar méretét örökli."
+      "en": "Shared appearance of all action and close buttons: filled, outlined, or text. When not set, action and label close buttons are outlined and the icon close button is standard. The icon close button also uses standard for text, but filled or outlined when set explicitly, so an explicit outlined differs from leaving it unset. Does not change the snackbar container styling. Can also be configured application-wide with IDS_SNACKBAR_DEFAULT_CONFIG.",
+      "hu": "Az összes műveleti és bezárógomb közös megjelenése: filled, outlined vagy text. Megadás nélkül a műveleti és feliratos bezárógombok outlined, az ikonos bezárógomb standard megjelenésű. Text esetén is standard az ikonos bezárógomb, kifejezetten megadott filled vagy outlined értéknél viszont azt veszi fel, ezért a megadott outlined nem azonos a megadás nélküli állapottal. A Snackbar konténerének stílusát nem módosítja. Az IDS_SNACKBAR_DEFAULT_CONFIG segítségével alkalmazásszinten is beállítható."
     },
-    "type": "IdsSizeType | undefined"
-  },
-  "closeLabelButtonAppearance": {
-    "description": {
-      "en": "Appearance of the close button when a label is provided.",
-      "hu": "A feliratos bezárógomb megjelenése."
-    },
-    "type": "IdsButtonAppearanceType"
-  },
-  "closeIconButtonAppearance": {
-    "description": {
-      "en": "Appearance of the icon close button.",
-      "hu": "Az ikonos bezárógomb megjelenése."
-    },
-    "type": "IdsIconButtonAppearanceType"
+    "type": "IdsButtonAppearanceType | undefined"
   }
 }

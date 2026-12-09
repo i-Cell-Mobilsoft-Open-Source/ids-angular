@@ -1041,7 +1041,7 @@
       },
       "DEFAULT_CONFIG": {
         "TITLE": "Alapértelmezett konfiguráció",
-        "DESCRIPTION": "A position, size, viewportMargin és newestAtStartPosition alkalmazás-szintű alapértelmezések. Az IDS_SNACKBAR_DEFAULT_CONFIG providerrel az app.config.ts-ben felülírhatók az IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY értékei az egész alkalmazásra.",
+        "DESCRIPTION": "A position, size, appearance, viewportMargin és newestAtStartPosition alkalmazás-szintű alapértelmezések. Az IDS_SNACKBAR_DEFAULT_CONFIG providerrel az app.config.ts-ben felülírhatók az IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY értékei az egész alkalmazásra.",
         "CONTENT": {
           "MESSAGE": "Snackbar megnyitva az aktuális alkalmazás alapértelmezett konfigurációjával."
         }

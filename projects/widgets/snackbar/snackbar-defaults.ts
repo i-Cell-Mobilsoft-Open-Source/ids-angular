@@ -2,9 +2,8 @@ import { IdsSnackbarPosition, IdsSnackbarPositionType } from './types/snackbar-p
 import { IdsSnackbarVariant, IdsSnackbarVariantType } from './types/snackbar-variant.type';
 
 import { InjectionToken } from '@angular/core';
-import { IdsButtonAppearance, IdsButtonAppearanceType } from '@i-cell/ids-angular/button';
+import { IdsButtonAppearanceType } from '@i-cell/ids-angular/button';
 import { IdsSize, IdsSizeType } from '@i-cell/ids-angular/core';
-import { IdsIconButtonAppearance, IdsIconButtonAppearanceType } from '@i-cell/ids-angular/icon-button';
 
 export const READ_SPEED_PER_CHAR = 50;
 export const MIN_DURATION = 2_000;
@@ -12,13 +11,12 @@ export const READ_SPEED_PER_ACTION = 2_000;
 
 export interface IdsSnackbarDefaultConfig {
   size?: IdsSizeType
-  actionButtonAppearance?: IdsButtonAppearanceType
-  /** Null inherits the snackbar size. */
-  actionButtonSize?: IdsSizeType | null
-  /** Null inherits the snackbar size for either close button form. */
-  closeButtonSize?: IdsSizeType | null
-  closeLabelButtonAppearance?: IdsButtonAppearanceType
-  closeIconButtonAppearance?: IdsIconButtonAppearanceType
+  /**
+   * Shared appearance of all action and close buttons.
+   * Null keeps the default look: outlined action/label buttons and a standard icon close button.
+   * An explicit filled/outlined value is applied to the icon close button too; text maps to standard.
+   */
+  appearance?: IdsButtonAppearanceType | null
   variant?: IdsSnackbarVariantType
   position?: IdsSnackbarPositionType
   newestAtStartPosition?: boolean
@@ -36,11 +34,7 @@ export const IDS_SNACKBAR_DEFAULT_CONFIG = new InjectionToken<IdsSnackbarDefault
 export function IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY(): (Required<IdsSnackbarDefaultConfig>) {
   return {
     size: IdsSize.COMFORTABLE,
-    actionButtonAppearance: IdsButtonAppearance.OUTLINED,
-    actionButtonSize: null,
-    closeButtonSize: null,
-    closeLabelButtonAppearance: IdsButtonAppearance.OUTLINED,
-    closeIconButtonAppearance: IdsIconButtonAppearance.STANDARD,
+    appearance: null,
     variant: IdsSnackbarVariant.DARK,
     position: IdsSnackbarPosition.BOTTOM_CENTER,
     newestAtStartPosition: false,

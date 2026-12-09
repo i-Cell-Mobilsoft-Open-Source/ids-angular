@@ -1,6 +1,6 @@
 import { WidgetDocsService } from '../../services/widget-docs.service';
 
-import { inject, Injectable, computed } from '@angular/core';
+import { createEnvironmentInjector, EnvironmentInjector, inject, Injectable, OnDestroy } from '@angular/core';
 import { DemoApiControlConfig } from '@demo-types/demo-api-control.type';
 import { DemoControl, DemoControlConfig } from '@demo-types/demo-control.type';
 import { DemoMethodConfig } from '@demo-types/demo-method.type';
@@ -9,19 +9,15 @@ import { getDefaultFromDemoConfig } from '@demo-utils/get-defaults-from-demo-con
 import { getDemoApiTitle } from '@demo-utils/get-demo-api-title';
 import { IdsButtonAppearance, IdsButtonAppearanceType } from '@i-cell/ids-angular/button';
 import { IdsSize, IdsSizeType } from '@i-cell/ids-angular/core';
-import { IdsIconButtonAppearance, IdsIconButtonAppearanceType } from '@i-cell/ids-angular/icon-button';
-import { IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY, IdsSnackbarAction, IdsSnackbarPosition, IdsSnackbarPositionType, IdsSnackbarService, IdsSnackbarVariant, IdsSnackbarVariantType } from '@i-cell/ids-angular/snackbar';
+import { IDS_SNACKBAR_DEFAULT_CONFIG, IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY, IdsSnackbarAction, IdsSnackbarDefaultConfig, IdsSnackbarPosition, IdsSnackbarPositionType, IdsSnackbarService, IdsSnackbarVariant, IdsSnackbarVariantType } from '@i-cell/ids-angular/snackbar';
 import { TranslateService } from '@ngx-translate/core';
 
 const SNACKBAR_DOCS_PATH = 'snackbar/snackbar.component.docs.json';
 
 type SnackbarInputControls = {
   message: string,
-  actionButtonAppearance: IdsButtonAppearanceType,
-  actionButtonSize: IdsSizeType | 'inherit',
-  closeButtonSize: IdsSizeType | 'inherit',
-  closeLabelButtonAppearance: IdsButtonAppearanceType,
-  closeIconButtonAppearance: IdsIconButtonAppearanceType,
+  size: IdsSizeType | null,
+  appearance: IdsButtonAppearanceType | null,
   variant: IdsSnackbarVariantType,
   icon: string | undefined,
   useDefaultIcon: boolean,
@@ -34,7 +30,7 @@ type SnackbarInputControls = {
 type SnackbarHelperControls = {
   useAction: boolean,
   useCustomIcon: boolean,
-  size: IdsSizeType,
+  defaultSize: IdsSizeType,
   position: IdsSnackbarPositionType,
   newestAtStartPosition: boolean
   viewportMargin: number
@@ -44,55 +40,36 @@ type SnackbarHelperControls = {
 const defaultConfig = IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY();
 
 @Injectable()
-export class SnackbarDemoService {
+export class SnackbarDemoService implements OnDestroy {
   private readonly _apiTitleTranslate = inject(TranslateService);
   private readonly _widgetDocs = inject(WidgetDocsService);
 
-  private readonly _snackbarService = inject(IdsSnackbarService);
+  private readonly _parentInjector = inject(EnvironmentInjector);
+  private _previewInjector?: EnvironmentInjector;
+  private _previewConfig?: Pick<IdsSnackbarDefaultConfig, 'size' | 'position' | 'newestAtStartPosition' | 'viewportMargin'>;
+  private _snackbarService?: IdsSnackbarService;
   private readonly _customActions: IdsSnackbarAction[] = [{ label: 'Log to console', action: this.action }];
-  protected _areSnackbarsOpen = computed(() => this._snackbarService.snackbars().length > 0);
 
   public inputControlConfig: DemoControlConfig<SnackbarInputControls> = {
-    actionButtonAppearance: {
-      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'actionButtonAppearance'),
-      type: 'IdsButtonAppearanceType',
-      default: defaultConfig.actionButtonAppearance,
-      control: DemoControl.SELECT,
-      list: convertEnumToStringArray(IdsButtonAppearance),
-    },
-    actionButtonSize: {
-      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'actionButtonSize'),
+    size: {
+      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'size'),
       type: 'IdsSizeType | undefined',
-      default: 'inherit',
+      default: null,
       control: DemoControl.SELECT,
       list: [
-        'inherit',
+        '',
         ...convertEnumToStringArray(IdsSize),
       ],
     },
-    closeButtonSize: {
-      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'closeButtonSize'),
-      type: 'IdsSizeType | undefined',
-      default: 'inherit',
+    appearance: {
+      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'appearance'),
+      type: 'IdsButtonAppearanceType | undefined',
+      default: defaultConfig.appearance,
       control: DemoControl.SELECT,
       list: [
-        'inherit',
-        ...convertEnumToStringArray(IdsSize),
+        '',
+        ...convertEnumToStringArray(IdsButtonAppearance),
       ],
-    },
-    closeLabelButtonAppearance: {
-      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'closeLabelButtonAppearance'),
-      type: 'IdsButtonAppearanceType',
-      default: defaultConfig.closeLabelButtonAppearance,
-      control: DemoControl.SELECT,
-      list: convertEnumToStringArray(IdsButtonAppearance),
-    },
-    closeIconButtonAppearance: {
-      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'closeIconButtonAppearance'),
-      type: 'IdsIconButtonAppearanceType',
-      default: defaultConfig.closeIconButtonAppearance,
-      control: DemoControl.SELECT,
-      list: convertEnumToStringArray(IdsIconButtonAppearance),
     },
     message: {
       description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'message', 'Snackbar message'),
@@ -179,8 +156,8 @@ export class SnackbarDemoService {
       default: false,
       control: DemoControl.SWITCH,
     },
-    size: {
-      description: 'Snackbar size. Size is an application-wide default value. Can not overwrite at runtime.',
+    defaultSize: {
+      description: 'Application-wide default snackbar size (IDS_SNACKBAR_DEFAULT_CONFIG.size). Used when the snackbar size is not set.',
       type: 'IdsSizeType',
       default: defaultConfig.size,
       control: DemoControl.SELECT,
@@ -254,13 +231,31 @@ export class SnackbarDemoService {
   public helperModel: SnackbarHelperControls = { ...this.helperDefaults };
 
   public openSnackbar(): void {
+    const config = {
+      size: this.helperModel.defaultSize,
+      position: this.helperModel.position,
+      newestAtStartPosition: this.helperModel.newestAtStartPosition,
+      viewportMargin: this.helperModel.viewportMargin,
+    };
+
+    if (!this._snackbarService ||
+      config.size !== this._previewConfig?.size ||
+      config.position !== this._previewConfig?.position ||
+      config.newestAtStartPosition !== this._previewConfig?.newestAtStartPosition ||
+      config.viewportMargin !== this._previewConfig?.viewportMargin) {
+      this._clearPreview();
+      this._previewInjector = createEnvironmentInjector([
+        { provide: IDS_SNACKBAR_DEFAULT_CONFIG, useValue: { ...defaultConfig, ...config } },
+        IdsSnackbarService,
+      ], this._parentInjector);
+      this._snackbarService = this._previewInjector.get(IdsSnackbarService);
+      this._previewConfig = config;
+    }
+
     this._snackbarService.add({
       message: this.model.message,
-      actionButtonAppearance: this.model.actionButtonAppearance,
-      actionButtonSize: this.model.actionButtonSize === 'inherit' ? undefined : this.model.actionButtonSize,
-      closeButtonSize: this.model.closeButtonSize === 'inherit' ? undefined : this.model.closeButtonSize,
-      closeLabelButtonAppearance: this.model.closeLabelButtonAppearance,
-      closeIconButtonAppearance: this.model.closeIconButtonAppearance,
+      size: this.model.size || undefined,
+      appearance: this.model.appearance || undefined,
       icon: this.helperModel.useCustomIcon ? this.model.icon : undefined,
       useDefaultIcon: this.model.useDefaultIcon,
       variant: this.model.variant,
@@ -278,8 +273,21 @@ export class SnackbarDemoService {
   }
 
   public reset(): void {
+    this._clearPreview();
     this.model = { ...this.defaults };
     this.helperModel = { ...this.helperDefaults };
+  }
+
+  public ngOnDestroy(): void {
+    this._clearPreview();
+  }
+
+  private _clearPreview(): void {
+    this._snackbarService?.clear();
+    this._previewInjector?.destroy();
+    this._snackbarService = undefined;
+    this._previewInjector = undefined;
+    this._previewConfig = undefined;
   }
 
   public readonly propControlConfig: DemoControlConfig<unknown> = {

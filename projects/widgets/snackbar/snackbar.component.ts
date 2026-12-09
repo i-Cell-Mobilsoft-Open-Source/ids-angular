@@ -4,10 +4,10 @@ import { IdsSnackbarVariant, IdsSnackbarVariantType } from './types/snackbar-var
 
 import { A11yModule } from '@angular/cdk/a11y';
 import { AfterViewInit, ChangeDetectionStrategy, Component, computed, input, OnDestroy, output, ViewEncapsulation } from '@angular/core';
-import { IdsButtonAppearanceType, IdsButtonComponent, IdsButtonVariant } from '@i-cell/ids-angular/button';
+import { IdsButtonAppearance, IdsButtonAppearanceType, IdsButtonComponent, IdsButtonVariant } from '@i-cell/ids-angular/button';
 import { coerceBooleanAttribute, ComponentBaseWithDefaults, IdsSizeType } from '@i-cell/ids-angular/core';
 import { IdsIconComponent } from '@i-cell/ids-angular/icon';
-import { IdsIconButtonAppearanceType, IdsIconButtonComponent } from '@i-cell/ids-angular/icon-button';
+import { IdsIconButtonAppearance, IdsIconButtonAppearanceType, IdsIconButtonComponent } from '@i-cell/ids-angular/icon-button';
 import { Subject, timer } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -37,29 +37,19 @@ export class IdsSnackbarComponent extends ComponentBaseWithDefaults<IdsSnackbarD
 
   protected readonly _defaultConfig = this._getDefaultConfig(IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY(), IDS_SNACKBAR_DEFAULT_CONFIG);
 
+  /** Shared button appearance; does not affect the snackbar container. */
+  public appearance = input<IdsButtonAppearanceType | undefined>();
+
+  /** Snackbar size; defaults to the application-wide size. All buttons inherit it. */
   public size = input<IdsSizeType | undefined>();
-  public actionButtonAppearance = input<IdsButtonAppearanceType | undefined>();
-  public actionButtonSize = input<IdsSizeType | undefined>();
-  public closeButtonSize = input<IdsSizeType | undefined>();
-  public closeLabelButtonAppearance = input<IdsButtonAppearanceType | undefined>();
-  public closeIconButtonAppearance = input<IdsIconButtonAppearanceType | undefined>();
 
-  protected _actionButtonAppearance = computed(() => this.actionButtonAppearance() ?? this._defaultConfig.actionButtonAppearance);
-  protected _closeLabelButtonAppearance = computed(() =>
-    this.closeLabelButtonAppearance() ?? this._defaultConfig.closeLabelButtonAppearance,
-  );
-
-  protected _closeIconButtonAppearance = computed(() =>
-    this.closeIconButtonAppearance() ?? this._defaultConfig.closeIconButtonAppearance,
-  );
-
-  protected _actionButtonSize = computed(() =>
-    this.actionButtonSize() ?? this._defaultConfig.actionButtonSize ?? this.size() ?? this._defaultConfig.size,
-  );
-
-  protected _closeButtonSize = computed(() =>
-    this.closeButtonSize() ?? this._defaultConfig.closeButtonSize ?? this.size() ?? this._defaultConfig.size,
-  );
+  protected _size = computed(() => this.size() ?? this._defaultConfig.size);
+  private _explicitAppearance = computed(() => this.appearance() ?? this._defaultConfig.appearance);
+  protected _appearance = computed(() => this._explicitAppearance() ?? IdsButtonAppearance.OUTLINED);
+  protected _closeIconButtonAppearance = computed<IdsIconButtonAppearanceType>(() => {
+    const appearance = this._explicitAppearance();
+    return !appearance || appearance === IdsButtonAppearance.TEXT ? IdsIconButtonAppearance.STANDARD : appearance;
+  });
 
   public message = input.required<string>();
   public variant = input<IdsSnackbarVariantType | undefined>();
@@ -83,14 +73,13 @@ export class IdsSnackbarComponent extends ComponentBaseWithDefaults<IdsSnackbarD
     return Math.max(this.message().length * READ_SPEED_PER_CHAR + actionReadDuration, MIN_DURATION);
   });
 
+  protected _hasCloseIconButton = computed(() => this.allowDismiss() && !this.closeButtonLabel());
+
   protected _hostClasses = computed(() =>
     this._getHostClasses([
       this._variant(),
-      this.allowDismiss() && !this.closeButtonLabel() ? 'width-close-x-button' : null,
-      this.allowDismiss() && !this.closeButtonLabel() ? [
-        'close-button-size',
-        this._closeButtonSize(),
-      ] : null,
+      this._size(),
+      this._hasCloseIconButton() ? 'width-close-x-button' : null,
     ]),
   );
 

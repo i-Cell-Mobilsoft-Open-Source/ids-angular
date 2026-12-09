@@ -134,7 +134,7 @@ describe('IdsSnackbarService button configuration', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: IDS_SNACKBAR_DEFAULT_CONFIG, useValue: { size: 'spacious', actionButtonAppearance: 'text' } },
+        { provide: IDS_SNACKBAR_DEFAULT_CONFIG, useValue: { size: 'spacious', appearance: 'text' } },
       ],
     });
     disableGroupAnimations();
@@ -155,11 +155,7 @@ describe('IdsSnackbarService button configuration', () => {
       actions: [{ label: 'Custom action', action: jest.fn() }],
       allowDismiss: true,
       closeButtonLabel,
-      actionButtonAppearance: 'filled',
-      actionButtonSize: 'dense',
-      closeButtonSize: 'compact',
-      closeIconButtonAppearance: 'outlined',
-      closeLabelButtonAppearance: 'text',
+      appearance: 'filled',
     });
     TestBed.tick();
     const snackbars = TestBed.inject(OverlayContainer).getContainerElement().querySelectorAll('ids-snackbar');
@@ -169,13 +165,26 @@ describe('IdsSnackbarService button configuration', () => {
     expect(defaultButtons[1].classList).toContain('ids-icon-button-spacious');
     expect(defaultButtons[1].classList).toContain('ids-icon-button-standard');
     const customButtons = snackbars[1].querySelectorAll('button');
-    expect(customButtons[0].classList).toContain('ids-button-dense');
+    expect(customButtons[0].classList).toContain('ids-button-spacious');
     expect(customButtons[0].classList).toContain('ids-button-filled');
     const closePrefix = closeButtonLabel ? 'ids-button' : 'ids-icon-button';
-    expect(customButtons[1].classList).toContain(`${closePrefix}-compact`);
-    expect(customButtons[1].classList).toContain(`${closePrefix}-${closeButtonLabel ? 'text' : 'outlined'}`);
+    expect(customButtons[1].classList).toContain(`${closePrefix}-spacious`);
+    expect(customButtons[1].classList).toContain(`${closePrefix}-filled`);
     customButtons[1].click();
     TestBed.tick();
     expect(service.snackbars()).toHaveLength(1);
+  });
+
+  it('applies a per-snackbar size to the snackbar and all of its buttons', () => {
+    service.add({ message: 'Default size', actions: [{ label: 'Action', action: jest.fn() }], allowDismiss: true });
+    service.add({ message: 'Compact', size: 'compact', actions: [{ label: 'Action', action: jest.fn() }], allowDismiss: true });
+    TestBed.tick();
+    const snackbars = TestBed.inject(OverlayContainer).getContainerElement().querySelectorAll('ids-snackbar');
+    expect(snackbars[0].classList).toContain('ids-snackbar-spacious');
+    expect(snackbars[0].querySelector('[idsButton]')?.classList).toContain('ids-button-spacious');
+    expect(snackbars[1].classList).toContain('ids-snackbar-compact');
+    expect(snackbars[1].classList).not.toContain('ids-snackbar-spacious');
+    expect(snackbars[1].querySelector('[idsButton]')?.classList).toContain('ids-button-compact');
+    expect(snackbars[1].querySelector('[idsIconButton]')?.classList).toContain('ids-icon-button-compact');
   });
 });

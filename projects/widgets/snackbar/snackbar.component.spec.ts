@@ -1,4 +1,4 @@
-import { IDS_SNACKBAR_DEFAULT_CONFIG } from './snackbar-defaults';
+import { IDS_SNACKBAR_DEFAULT_CONFIG, IdsSnackbarDefaultConfig } from './snackbar-defaults';
 import { IdsSnackbarComponent } from './snackbar.component';
 import { IdsSnackbarVariantType } from './types/snackbar-variant.type';
 
@@ -98,126 +98,233 @@ describe('IdsSnackbarComponent icons', () => {
   });
 });
 
-describe('IdsSnackbarComponent button configuration', () => {
-  let fixture: ComponentFixture<IdsSnackbarComponent>;
-  const action = jest.fn();
+let buttonFixture: ComponentFixture<IdsSnackbarComponent>;
+const buttonAction = jest.fn();
 
-  function buttons(): HTMLButtonElement[] {
-    return Array.from(fixture.nativeElement.querySelectorAll('button'));
-  }
+function configuredButtons(): HTMLButtonElement[] {
+  return Array.from(buttonFixture.nativeElement.querySelectorAll('button'));
+}
 
-  beforeEach(async() => {
-    await TestBed.configureTestingModule({ imports: [IdsSnackbarComponent] }).compileComponents();
-    fixture = TestBed.createComponent(IdsSnackbarComponent);
-    fixture.componentRef.setInput('message', 'Test message');
-    fixture.componentRef.setInput('actions', [{ label: 'Action', action }]);
-    fixture.componentRef.setInput('allowDismiss', true);
-    fixture.detectChanges();
-    action.mockClear();
+function createWithButtons(config?: IdsSnackbarDefaultConfig): void {
+  TestBed.configureTestingModule({
+    imports: [IdsSnackbarComponent],
+    providers: config ? [
+      {
+        provide: IDS_SNACKBAR_DEFAULT_CONFIG,
+        useValue: config,
+      },
+    ] : [],
+  });
+  buttonFixture = TestBed.createComponent(IdsSnackbarComponent);
+  buttonFixture.componentRef.setInput('message', 'Test message');
+  buttonFixture.componentRef.setInput('actions', [{ label: 'Action', action: buttonAction }]);
+  buttonFixture.componentRef.setInput('allowDismiss', true);
+  buttonFixture.detectChanges();
+  buttonAction.mockClear();
+}
+
+describe('IdsSnackbarComponent size', () => {
+  it.each(Object.values(IdsSize))('inherits the application-wide %s size for the snackbar and all buttons', (size) => {
+    createWithButtons({ size });
+    expect(buttonFixture.nativeElement.classList).toContain(`ids-snackbar-${size}`);
+    expect(configuredButtons()[0].classList).toContain(`ids-button-${size}`);
+    expect(configuredButtons()[1].classList).toContain(`ids-icon-button-${size}`);
+    buttonFixture.componentRef.setInput('closeButtonLabel', 'Close');
+    buttonFixture.detectChanges();
+    expect(configuredButtons()[1].classList).toContain(`ids-button-${size}`);
   });
 
-  it('keeps the default appearances and inherits the default snackbar size', () => {
+  it.each(Object.values(IdsSize))('overrides the application-wide size with %s for the snackbar and all buttons', (size) => {
+    createWithButtons({ size: size === 'dense' ? 'compact' : 'dense' });
+    buttonFixture.componentRef.setInput('size', size);
+    buttonFixture.detectChanges();
+    expect(buttonFixture.nativeElement.classList).toContain(`ids-snackbar-${size}`);
+    expect(configuredButtons()[0].classList).toContain(`ids-button-${size}`);
+    expect(configuredButtons()[1].classList).toContain(`ids-icon-button-${size}`);
+    buttonFixture.componentRef.setInput('closeButtonLabel', 'Close');
+    buttonFixture.detectChanges();
+    for (const button of configuredButtons()) {
+      expect(button.classList).toContain(`ids-button-${size}`);
+    }
+  });
+
+  it('restores the application-wide size when the snackbar size is cleared', () => {
+    createWithButtons({ size: 'spacious' });
+    buttonFixture.componentRef.setInput('size', 'dense');
+    buttonFixture.detectChanges();
+    buttonFixture.componentRef.setInput('size', undefined);
+    buttonFixture.detectChanges();
+    expect(buttonFixture.nativeElement.classList).toContain('ids-snackbar-spacious');
+    expect(buttonFixture.nativeElement.classList).not.toContain('ids-snackbar-dense');
+    expect(configuredButtons()[0].classList).toContain('ids-button-spacious');
+    expect(configuredButtons()[1].classList).toContain('ids-icon-button-spacious');
+  });
+});
+
+describe('IdsSnackbarComponent button configuration', () => {
+  it('uses outlined action buttons, a standard icon close button and the default snackbar size', () => {
+    createWithButtons();
     const [
       actionButton,
       closeButton,
-    ] = buttons();
+    ] = configuredButtons();
     expect(actionButton.classList).toContain('ids-button-outlined');
     expect(actionButton.classList).toContain('ids-button-comfortable');
     expect(closeButton.classList).toContain('ids-icon-button-standard');
     expect(closeButton.classList).toContain('ids-icon-button-comfortable');
-    expect(fixture.nativeElement.classList).toContain('ids-snackbar-close-button-size-comfortable');
-  });
 
-  it.each(Object.values(IdsSize))('inherits %s for actions and both close button forms', (size) => {
-    fixture.componentRef.setInput('size', size);
-    fixture.detectChanges();
-    expect(buttons()[0].classList).toContain(`ids-button-${size}`);
-    expect(buttons()[1].classList).toContain(`ids-icon-button-${size}`);
-    fixture.componentRef.setInput('closeButtonLabel', 'Close');
-    fixture.detectChanges();
-    expect(buttons()[1].classList).toContain(`ids-button-${size}`);
-  });
-
-  it.each([
-    'filled',
-    'outlined',
-    'text',
-  ])('supports %s for action and label close buttons', (appearance) => {
-    fixture.componentRef.setInput('actionButtonAppearance', appearance);
-    fixture.componentRef.setInput('closeLabelButtonAppearance', appearance);
-    fixture.componentRef.setInput('closeButtonLabel', 'Close');
-    fixture.detectChanges();
-    for (const button of buttons()) {
-      expect(button.classList).toContain(`ids-button-${appearance}`);
+    buttonFixture.componentRef.setInput('closeButtonLabel', 'Close');
+    buttonFixture.detectChanges();
+    for (const button of configuredButtons()) {
+      expect(button.classList).toContain('ids-button-outlined');
     }
   });
 
   it.each([
     'filled',
     'outlined',
-    'standard',
-  ])('supports %s for the close icon button', (appearance) => {
-    fixture.componentRef.setInput('closeIconButtonAppearance', appearance);
-    fixture.detectChanges();
-    expect(buttons()[1].classList).toContain(`ids-icon-button-${appearance}`);
+    'text',
+  ])('applies %s to actions and both close button forms', (appearance) => {
+    createWithButtons();
+    buttonFixture.componentRef.setInput('appearance', appearance);
+    buttonFixture.detectChanges();
+    expect(configuredButtons()[0].classList).toContain(`ids-button-${appearance}`);
+    expect(configuredButtons()[1].classList).toContain(`ids-icon-button-${appearance === 'text' ? 'standard' : appearance}`);
+    buttonFixture.componentRef.setInput('closeButtonLabel', 'Close');
+    buttonFixture.detectChanges();
+    for (const button of configuredButtons()) {
+      expect(button.classList).toContain(`ids-button-${appearance}`);
+    }
   });
 
-  it('supports independent size overrides and restores inheritance when cleared', () => {
-    fixture.componentRef.setInput('size', 'spacious');
-    fixture.componentRef.setInput('actionButtonSize', 'dense');
-    fixture.componentRef.setInput('closeButtonSize', 'compact');
-    fixture.detectChanges();
-    expect(buttons()[0].classList).toContain('ids-button-dense');
-    expect(buttons()[1].classList).toContain('ids-icon-button-compact');
-    expect(fixture.nativeElement.classList).toContain('ids-snackbar-close-button-size-compact');
-    fixture.componentRef.setInput('closeButtonLabel', 'Close');
-    fixture.detectChanges();
-    expect(buttons()[1].classList).toContain('ids-button-compact');
-    fixture.componentRef.setInput('actionButtonSize', undefined);
-    fixture.componentRef.setInput('closeButtonSize', undefined);
-    fixture.componentRef.setInput('actionButtonAppearance', 'text');
-    fixture.detectChanges();
-    expect(buttons()[0].classList).toContain('ids-button-spacious');
-    expect(buttons()[1].classList).toContain('ids-button-spacious');
-    fixture.componentRef.setInput('actionButtonAppearance', undefined);
-    fixture.detectChanges();
-    expect(buttons()[0].classList).toContain('ids-button-outlined');
-    expect(buttons()[0].classList).not.toContain('ids-button-text');
+  it('keeps the icon close button standard by default, but outlined when outlined is set explicitly', () => {
+    createWithButtons();
+    expect(configuredButtons()[0].classList).toContain('ids-button-outlined');
+    expect(configuredButtons()[1].classList).toContain('ids-icon-button-standard');
+
+    buttonFixture.componentRef.setInput('appearance', 'outlined');
+    buttonFixture.detectChanges();
+    expect(configuredButtons()[0].classList).toContain('ids-button-outlined');
+    expect(configuredButtons()[1].classList).toContain('ids-icon-button-outlined');
+    expect(configuredButtons()[1].classList).not.toContain('ids-icon-button-standard');
+  });
+
+  it('marks the host for close icon button spacing only when the icon close button is shown', () => {
+    createWithButtons();
+    expect(buttonFixture.nativeElement.classList).toContain('ids-snackbar-width-close-x-button');
+
+    buttonFixture.componentRef.setInput('closeButtonLabel', 'Close');
+    buttonFixture.detectChanges();
+    expect(buttonFixture.nativeElement.classList).not.toContain('ids-snackbar-width-close-x-button');
+
+    buttonFixture.componentRef.setInput('closeButtonLabel', undefined);
+    buttonFixture.componentRef.setInput('allowDismiss', false);
+    buttonFixture.detectChanges();
+    expect(buttonFixture.nativeElement.classList).not.toContain('ids-snackbar-width-close-x-button');
+  });
+
+  it('updates all buttons and restores defaults when the appearance is cleared', () => {
+    createWithButtons({ size: 'spacious' });
+    buttonFixture.componentRef.setInput('appearance', 'text');
+    buttonFixture.detectChanges();
+    expect(configuredButtons()[0].classList).toContain('ids-button-spacious');
+    expect(configuredButtons()[0].classList).toContain('ids-button-text');
+    expect(configuredButtons()[1].classList).toContain('ids-icon-button-spacious');
+    expect(configuredButtons()[1].classList).toContain('ids-icon-button-standard');
+
+    buttonFixture.componentRef.setInput('appearance', 'filled');
+    buttonFixture.detectChanges();
+    expect(configuredButtons()[0].classList).toContain('ids-button-filled');
+    expect(configuredButtons()[0].classList).not.toContain('ids-button-text');
+    expect(configuredButtons()[1].classList).toContain('ids-icon-button-filled');
+    expect(configuredButtons()[1].classList).not.toContain('ids-icon-button-standard');
+
+    buttonFixture.componentRef.setInput('appearance', undefined);
+    buttonFixture.detectChanges();
+    expect(configuredButtons()[0].classList).toContain('ids-button-outlined');
+    expect(configuredButtons()[1].classList).toContain('ids-icon-button-standard');
+    buttonFixture.componentRef.setInput('closeButtonLabel', 'Close');
+    buttonFixture.detectChanges();
+    for (const button of configuredButtons()) {
+      expect(button.classList).toContain('ids-button-spacious');
+      expect(button.classList).toContain('ids-button-outlined');
+    }
   });
 
   it('preserves variant selection and action/close behavior with customized buttons', () => {
+    createWithButtons();
     const closed = jest.fn();
-    fixture.componentInstance.closed.subscribe(closed);
-    fixture.componentRef.setInput('variant', 'dark');
-    fixture.componentRef.setInput('actionButtonAppearance', 'text');
-    fixture.componentRef.setInput('closeIconButtonAppearance', 'filled');
-    fixture.detectChanges();
-    expect(buttons()[0].classList).toContain('ids-button-light');
-    expect(buttons()[1].classList).toContain('ids-icon-button-light');
-    buttons()[0].click();
-    expect(action).toHaveBeenCalledTimes(1);
+    buttonFixture.componentInstance.closed.subscribe(closed);
+    buttonFixture.componentRef.setInput('variant', 'dark');
+    buttonFixture.componentRef.setInput('appearance', 'text');
+    buttonFixture.detectChanges();
+    expect(configuredButtons()[0].classList).toContain('ids-button-light');
+    expect(configuredButtons()[1].classList).toContain('ids-icon-button-light');
+    configuredButtons()[0].click();
+    expect(buttonAction).toHaveBeenCalledTimes(1);
     expect(closed).toHaveBeenCalledTimes(1);
-    buttons()[1].click();
+    configuredButtons()[1].click();
     expect(closed).toHaveBeenCalledTimes(2);
-    fixture.componentRef.setInput('closeButtonLabel', 'Close');
-    fixture.detectChanges();
+    buttonFixture.componentRef.setInput('closeButtonLabel', 'Close');
+    buttonFixture.detectChanges();
     closed.mockClear();
-    buttons()[1].click();
+    configuredButtons()[1].click();
     expect(closed).toHaveBeenCalledTimes(1);
   });
 });
 
+describe('IdsSnackbarComponent container appearance', () => {
+  let fixture: ComponentFixture<IdsSnackbarComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [IdsSnackbarComponent] });
+    fixture = TestBed.createComponent(IdsSnackbarComponent);
+    fixture.componentRef.setInput('message', 'Appearance test');
+    fixture.componentRef.setInput('actions', [{ label: 'Action', action: jest.fn() }]);
+    fixture.componentRef.setInput('allowDismiss', true);
+  });
+
+  it.each([
+    '',
+    'Close',
+  ])('changes only button appearance with close label "%s", preserving the snackbar container', (closeButtonLabel) => {
+    fixture.componentRef.setInput('closeButtonLabel', closeButtonLabel);
+    fixture.componentRef.setInput('variant', 'success');
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const buttons = (): HTMLButtonElement[] => Array.from(host.querySelectorAll('button'));
+    const container = host.querySelector<HTMLElement>('.ids-snackbar__content-wrapper')!;
+    const hostClasses = host.className;
+    const containerClasses = container.className;
+    const containerStyle = container.getAttribute('style');
+
+    for (const appearance of [
+      'filled',
+      'outlined',
+      'text',
+    ]) {
+      fixture.componentRef.setInput('appearance', appearance);
+      fixture.detectChanges();
+      expect(buttons()[0].classList).toContain(`ids-button-${appearance}`);
+      const closePrefix = closeButtonLabel ? 'ids-button' : 'ids-icon-button';
+      const closeAppearance = !closeButtonLabel && appearance === 'text' ? 'standard' : appearance;
+      expect(buttons()[1].classList).toContain(`${closePrefix}-${closeAppearance}`);
+      expect(host.className).toBe(hostClasses);
+      expect(host.classList).toContain('ids-snackbar-success');
+      expect(container.className).toBe(containerClasses);
+      expect(container.getAttribute('style')).toBe(containerStyle);
+    }
+  });
+});
+
 describe('IdsSnackbarComponent project defaults', () => {
-  it('uses project settings, allows explicit overrides and restores defaults', () => {
+  function create(appearance: IdsSnackbarDefaultConfig['appearance']): ComponentFixture<IdsSnackbarComponent> {
     TestBed.configureTestingModule({
       imports: [IdsSnackbarComponent],
       providers: [
         {
           provide: IDS_SNACKBAR_DEFAULT_CONFIG,
-          useValue: {
-            size: 'spacious', actionButtonAppearance: 'text', actionButtonSize: 'dense',
-            closeButtonSize: 'compact', closeLabelButtonAppearance: 'filled', closeIconButtonAppearance: 'outlined',
-          },
+          useValue: { size: 'spacious', appearance },
         },
       ],
     });
@@ -226,27 +333,39 @@ describe('IdsSnackbarComponent project defaults', () => {
     fixture.componentRef.setInput('actions', [{ label: 'Action', action: jest.fn() }]);
     fixture.componentRef.setInput('allowDismiss', true);
     fixture.detectChanges();
+    return fixture;
+  }
+
+  it('uses the project appearance, allows snackbar overrides and restores the project appearance', () => {
+    const fixture = create('text');
     const actionButton: HTMLButtonElement = fixture.nativeElement.querySelector('[idsButton]');
     const iconButton: HTMLButtonElement = fixture.nativeElement.querySelector('[idsIconButton]');
     expect(actionButton.classList).toContain('ids-button-text');
-    expect(actionButton.classList).toContain('ids-button-dense');
-    expect(iconButton.classList).toContain('ids-icon-button-outlined');
-    expect(iconButton.classList).toContain('ids-icon-button-compact');
-    fixture.componentRef.setInput('actionButtonSize', 'comfortable');
-    fixture.componentRef.setInput('actionButtonAppearance', 'filled');
-    fixture.componentRef.setInput('closeButtonSize', 'spacious');
-    fixture.componentRef.setInput('closeIconButtonAppearance', 'standard');
-    fixture.detectChanges();
-    expect(actionButton.classList).toContain('ids-button-comfortable');
-    expect(actionButton.classList).toContain('ids-button-filled');
-    expect(iconButton.classList).toContain('ids-icon-button-spacious');
+    expect(actionButton.classList).toContain('ids-button-spacious');
     expect(iconButton.classList).toContain('ids-icon-button-standard');
-    fixture.componentRef.setInput('actionButtonSize', undefined);
-    fixture.componentRef.setInput('actionButtonAppearance', undefined);
+    expect(iconButton.classList).toContain('ids-icon-button-spacious');
+
+    fixture.componentRef.setInput('appearance', 'filled');
+    fixture.detectChanges();
+    expect(actionButton.classList).toContain('ids-button-filled');
+    expect(actionButton.classList).toContain('ids-button-spacious');
+    expect(iconButton.classList).toContain('ids-icon-button-filled');
+    expect(iconButton.classList).toContain('ids-icon-button-spacious');
+
+    fixture.componentRef.setInput('appearance', undefined);
+    fixture.detectChanges();
+    expect(iconButton.classList).toContain('ids-icon-button-standard');
     fixture.componentRef.setInput('closeButtonLabel', 'Close');
     fixture.detectChanges();
-    expect(actionButton.classList).toContain('ids-button-dense');
-    expect(actionButton.classList).toContain('ids-button-text');
-    expect(fixture.nativeElement.querySelectorAll('[idsButton]')[1].classList).toContain('ids-button-filled');
+    for (const button of fixture.nativeElement.querySelectorAll('[idsButton]')) {
+      expect(button.classList).toContain('ids-button-spacious');
+      expect(button.classList).toContain('ids-button-text');
+    }
+  });
+
+  it('applies an explicit project appearance to the icon close button too', () => {
+    const fixture = create('outlined');
+    expect(fixture.nativeElement.querySelector('[idsButton]').classList).toContain('ids-button-outlined');
+    expect(fixture.nativeElement.querySelector('[idsIconButton]').classList).toContain('ids-icon-button-outlined');
   });
 });

@@ -12,6 +12,7 @@ export const appConfig: ApplicationConfig = {
         ...IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY(),
         position: 'top-right',
         size: 'compact',
+        appearance: 'text',
         viewportMargin: 24,
         newestAtStartPosition: true,
       }),

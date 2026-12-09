@@ -5,8 +5,6 @@ import { IdsSnackbarVariant } from './types/snackbar-variant.type';
 
 import { selectControlOptions, injectInjectorToProps } from '../.storybook/utils';
 import { IdsButtonAppearance, IdsButtonComponent } from '../button';
-import { IdsSize } from '../core';
-import { IdsIconButtonAppearance } from '../icon-button';
 
 import { A11yModule } from '@angular/cdk/a11y';
 import { Injector } from '@angular/core';
@@ -51,11 +49,7 @@ export default {
         const snackbarService = injector.get(IdsSnackbarService);
         snackbarService.add({
           message: props.message,
-          actionButtonAppearance: props.actionButtonAppearance,
-          actionButtonSize: props.actionButtonSize,
-          closeButtonSize: props.closeButtonSize,
-          closeLabelButtonAppearance: props.closeLabelButtonAppearance,
-          closeIconButtonAppearance: props.closeIconButtonAppearance,
+          appearance: props.appearance,
           variant: props.variant,
           allowDismiss: props.allowDismiss,
           autoClose: props.autoClose,
@@ -72,11 +66,7 @@ export default {
     `,
   }),
   argTypes: {
-    actionButtonAppearance: selectControlOptions(IdsButtonAppearance),
-    actionButtonSize: selectControlOptions(IdsSize),
-    closeButtonSize: selectControlOptions(IdsSize),
-    closeLabelButtonAppearance: selectControlOptions(IdsButtonAppearance),
-    closeIconButtonAppearance: selectControlOptions(IdsIconButtonAppearance),
+    appearance: selectControlOptions(IdsButtonAppearance),
     message: {
       control: 'text',
     },

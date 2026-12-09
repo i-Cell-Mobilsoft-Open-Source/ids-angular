@@ -13,8 +13,8 @@
         <button
           type="button"
           idsButton
-          [size]="_actionButtonSize()"
-          [appearance]="_actionButtonAppearance()"
+          [size]="_size()"
+          [appearance]="_appearance()"
           [variant]="_buttonVariant()"
           (click)="callAction(action.action)"
         >
@@ -28,8 +28,8 @@
           role="button"
           aria-label="Close notification"
           idsButton
-          [size]="_closeButtonSize()"
-          [appearance]="_closeLabelButtonAppearance()"
+          [size]="_size()"
+          [appearance]="_appearance()"
           [variant]="_buttonVariant()"
           (click)="close()"
         >
@@ -39,13 +39,13 @@
     </div>
   </div>
 
-  @if (allowDismiss() && !closeButtonLabel()) {
+  @if (_hasCloseIconButton()) {
     <button
       type="button"
       role="button"
       aria-label="Close notification"
       idsIconButton
-      [size]="_closeButtonSize()"
+      [size]="_size()"
       [appearance]="_closeIconButtonAppearance()"
       [variant]="_buttonVariant()"
       (click)="close()"

@@ -99,7 +99,9 @@ export class IconButtonDemoService {
       control: DemoControl.SWITCH,
     },
     tooltip: {
-      description: 'Tooltip message of the icon button (via idsTooltip). Also used as aria-label when no aria-label is set.',
+      description:
+        'Tooltip message of the icon button (via idsTooltip). Also used as aria-label when no aria-label is set. ' +
+        'The tooltip inherits the size, the variant (light for a light icon button) and the disabled state of the icon button.',
       type: 'string',
       default: '',
       demoDefault: 'Search',

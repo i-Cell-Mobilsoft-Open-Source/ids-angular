@@ -2,6 +2,7 @@ import { IconButtonAppearanceExampleComponent } from './icon-button-appearance-e
 import { IconButtonDisabledExampleComponent } from './icon-button-disabled-example/icon-button-disabled-example.component';
 import { IconButtonLinkExampleComponent } from './icon-button-link-example/icon-button-link-example.component';
 import { IconButtonSizeExampleComponent } from './icon-button-size-example/icon-button-size-example.component';
+import { IconButtonTooltipExampleComponent } from './icon-button-tooltip-example/icon-button-tooltip-example.component';
 import { IconButtonVariantsExampleComponent } from './icon-button-variants-example/icon-button-variants-example.component';
 
 import { IdsExampleDef } from '../../shared/ids-example-viewer/ids-example.model';
@@ -64,6 +65,18 @@ export const ICON_BUTTON_EXAMPLES: IdsExampleDef[] = [
       {
         HTMLpath: 'assets/examples/icon-button/icon-button-disabled-example/icon-button-disabled-example.component.html',
         TSpath: 'assets/examples/icon-button/icon-button-disabled-example/icon-button-disabled-example.component.ts',
+      },
+    ],
+  },
+  {
+    id: 'icon-button-tooltip',
+    title: 'EXAMPLES.ICON_BUTTON.TOOLTIP.TITLE',
+    description: 'EXAMPLES.ICON_BUTTON.TOOLTIP.DESCRIPTION',
+    component: IconButtonTooltipExampleComponent,
+    files: [
+      {
+        HTMLpath: 'assets/examples/icon-button/icon-button-tooltip-example/icon-button-tooltip-example.component.html',
+        TSpath: 'assets/examples/icon-button/icon-button-tooltip-example/icon-button-tooltip-example.component.ts',
       },
     ],
   },

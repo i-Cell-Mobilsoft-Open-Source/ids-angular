@@ -2047,6 +2047,13 @@
       "DISABLED": {
         "TITLE": "Disabled icon button",
         "DESCRIPTION": "A letiltott icon button nem kattintható. A disabled állapot filled, outlined és standard megjelenéssel is bemutatásra kerül."
+      },
+      "TOOLTIP": {
+        "TITLE": "Icon button tooltippel",
+        "DESCRIPTION": "Az icon buttonhoz tooltip szükséges, mivel ez az egyetlen vizuális leírás a funkciójáról. Ha nincs megadva aria-label, a tooltip szövege lesz az icon button aria-labelje. A tooltip örökli az icon button méretét, változatát (light icon button esetén light tooltip) és letiltott állapotát, amelyek az idsTooltipSize, idsTooltipVariant és idsTooltipDisabled beállításokkal felülírhatók. A tooltip hoverre késleltetéssel, billentyűzetes fókuszra azonnal jelenik meg. Nyitva marad, amíg az egér az icon button fölött van vagy azon billentyűzetes fókusz van, és kattintásra vagy Escape-re bezárul. Egyszerre csak egy tooltip látható.",
+        "INHERITED_SIZE": "Dense tooltip, az icon buttontól örökölve",
+        "INHERITED_DISABLED": "Ez a tooltip nem jelenik meg, mert az icon button le van tiltva",
+        "INHERITED_VARIANT": "Light tooltip, a light icon buttontól örökölve"
       }
     }
   },

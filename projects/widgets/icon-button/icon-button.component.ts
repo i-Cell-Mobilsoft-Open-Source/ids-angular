@@ -1,12 +1,14 @@
 import { IDS_ICON_BUTTON_DEFAULT_CONFIG, IDS_ICON_BUTTON_DEFAULT_CONFIG_FACTORY, IdsIconButtonDefaultConfig } from './icon-button-defaults';
 import { IDS_ICON_BUTTON_PARENT } from './tokens/icon-button-parent';
 import { IdsIconButtonAppearanceType } from './types/icon-button-appearance.type';
-import { IdsIconButtonVariantType } from './types/icon-button-variant.type';
+import { IdsIconButtonVariant, IdsIconButtonVariantType } from './types/icon-button-variant.type';
 
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  Signal,
   ViewEncapsulation,
   computed,
   contentChildren,
@@ -21,7 +23,7 @@ import {
   coerceBooleanAttribute,
 } from '@i-cell/ids-angular/core';
 import { IdsIconComponent } from '@i-cell/ids-angular/icon';
-import { IdsTooltipDirective } from '@i-cell/ids-angular/tooltip';
+import { IDS_TOOLTIP_PARENT, IdsTooltipDirective, IdsTooltipParent, IdsTooltipVariant } from '@i-cell/ids-angular/tooltip';
 
 const defaultConfig = IDS_ICON_BUTTON_DEFAULT_CONFIG_FACTORY();
 
@@ -29,6 +31,22 @@ const defaultConfig = IDS_ICON_BUTTON_DEFAULT_CONFIG_FACTORY();
   selector: 'button[idsIconButton], a[idsIconButton]',
   imports: [],
   templateUrl: './icon-button.component.html',
+  providers: [
+    {
+      provide: IDS_TOOLTIP_PARENT,
+      useFactory: (): IdsTooltipParent => {
+        // Resolved lazily: the icon button injects the tooltip directive while it is being constructed,
+        // so injecting the icon button here directly would be a circular dependency.
+        const injector = inject(Injector);
+        const button = (): IdsIconButtonComponent => injector.get(IdsIconButtonComponent);
+        return {
+          size: computed(() => button().parentOrSelfSize()),
+          variant: computed(() => (button().parentOrSelfVariant() === IdsIconButtonVariant.LIGHT ? IdsTooltipVariant.LIGHT : null)),
+          disabled: computed(() => button().parentOrSelfDisabled()),
+        };
+      },
+    },
+  ],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -70,6 +88,18 @@ export class IdsIconButtonComponent extends ComponentBaseWithDefaults<IdsIconBut
 
   private _parentOrSelfVariant = computed(() => this._parent?.embeddedIconButtonVariant() ?? this.variant());
 
+  public get parentOrSelfSize(): Signal<IdsSizeType> {
+    return this._parentOrSelfSize;
+  }
+
+  public get parentOrSelfVariant(): Signal<IdsIconButtonVariantType> {
+    return this._parentOrSelfVariant;
+  }
+
+  public get parentOrSelfDisabled(): Signal<boolean> {
+    return this._parentOrSelfDisabled;
+  }
+
   protected _parentOrSelfDisabled = computed(() => {
     const parentDisabled = this._parent?.disabled;
     return parentDisabled ? parentDisabled() : this.disabled();
@@ -98,7 +128,6 @@ export class IdsIconButtonComponent extends ComponentBaseWithDefaults<IdsIconBut
       const tooltipMessage = this._tooltip?.message();
 
       this._syncAriaAttribute('aria-labelledby', ariaLabelledby || null, true);
-      // Explicit aria-label wins. Otherwise fall back to the tooltip text, unless the button is labelled another way.
       if (ariaLabel) {
         this._syncAriaAttribute('aria-label', ariaLabel, true);
       } else {
@@ -122,7 +151,6 @@ export class IdsIconButtonComponent extends ComponentBaseWithDefaults<IdsIconBut
     });
   }
 
-  /** Whether the host has a value for the attribute that was not written by this component. */
   private _hasForeignAttribute(name: string): boolean {
     const current = this._hostElement.getAttribute(name);
     return current !== null && current !== this._appliedAriaAttributes[name];

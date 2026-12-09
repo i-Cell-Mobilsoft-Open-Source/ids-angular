@@ -1,5 +1,7 @@
+import { IDS_TOOLTIP_PARENT } from './tokens/tooltip-parent';
 import { IDS_TOOLTIP_DEFAULT_CONFIG, IDS_TOOLTIP_DEFAULT_CONFIG_FACTORY, IdsTooltipDefaultConfig } from './tooltip-defaults';
 import { setTooltipFlexibleConnectedPositionStrategy } from './tooltip-position-strategies';
+import { IdsTooltipRegistry } from './tooltip-registry';
 import { IdsTooltipComponent } from './tooltip.component';
 import { IdsTooltipPositionType } from './types/tooltip-position.type';
 import { IdsTooltipVariantType } from './types/tooltip-variant.type';
@@ -25,6 +27,7 @@ import {
   NgZone,
   OnDestroy,
   signal,
+  untracked,
   ViewContainerRef,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -52,6 +55,8 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
   private readonly _scrollDispatcher = inject(ScrollDispatcher);
   private readonly _overlay = inject(Overlay);
   private readonly _document = inject(DOCUMENT) as Document;
+  private readonly _parent = inject(IDS_TOOLTIP_PARENT, { self: true, optional: true });
+  private readonly _registry = inject(IdsTooltipRegistry);
   protected readonly _defaultConfig = this._getDefaultConfig(defaultConfig, IDS_TOOLTIP_DEFAULT_CONFIG);
 
   private readonly _passiveListeners: (readonly [string, EventListenerOrEventListenerObject])[] = [];
@@ -63,21 +68,27 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
   private readonly _showSubject = new Subject<void>();
   private readonly _touchstartSubject = new Subject<void>();
   private _pointerExitEventsInitialized = false;
+  private _isTriggerHovered = false;
+  private _isKeyboardFocused = false;
   private _viewportMargin = this._defaultConfig.viewPortMargin;
   private _currentPosition = signal<IdsTooltipPositionType | null>(null);
 
   public message = input<string, string>('', { alias: 'idsTooltip', transform: coerceStringAttribute });
   public position = input<IdsTooltipPositionType>(this._defaultConfig.position, { alias: 'idsTooltipPosition' });
-  public size = input<IdsSizeType>(this._defaultConfig.size, { alias: 'idsTooltipSize' });
-  public variant = input<IdsTooltipVariantType>(this._defaultConfig.variant, { alias: 'idsTooltipVariant' });
+  public size = input<IdsSizeType | undefined>(undefined, { alias: 'idsTooltipSize' });
+  public variant = input<IdsTooltipVariantType | undefined>(undefined, { alias: 'idsTooltipVariant' });
   public showDelay = input<number>(this._defaultConfig.showDelay, { alias: 'idsTooltipShowDelay' });
   public hideDelay = input<number>(this._defaultConfig.hideDelay, { alias: 'idsTooltipHideDelay' });
-  public disabled = input<boolean>(false, { alias: 'idsTooltipDisabled' });
+  public disabled = input<boolean | undefined>(undefined, { alias: 'idsTooltipDisabled' });
   public touchGestures = input<IdsTooltipTouchGestures>('auto', { alias: 'idsTooltipTouchGestures' });
   public textAlign = input<IdsTooltipTextAlign>('auto', { alias: 'idsTooltipTextAlign' });
   public tooltipClass = input<string | undefined>(undefined, { alias: 'idsTooltipClass' });
   public showPointer = input<boolean>(this._defaultConfig.showPointer, { alias: 'idsTooltipShowPointer' });
   public ignoreClipped = input<boolean>(false, { alias: 'idsTooltipIgnoreClipped' });
+
+  private _resolvedSize = computed(() => this.size() ?? this._parent?.size?.() ?? this._defaultConfig.size);
+  private _resolvedVariant = computed(() => this.variant() ?? this._parent?.variant?.() ?? this._defaultConfig.variant);
+  private _resolvedDisabled = computed(() => this.disabled() ?? this._parent?.disabled?.() ?? false);
 
   protected _hostClasses = computed(() => this._getHostClasses([]));
 
@@ -85,13 +96,18 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
     this._setTooltipInputs(
       this.message(),
       this._currentPosition() ?? this.position(),
-      this.size(),
-      this.variant(),
+      this._resolvedSize(),
+      this._resolvedVariant(),
       this.textAlign(),
-      this.hideDelay(),
       this.tooltipClass(),
       this.showPointer(),
     );
+  });
+
+  private _hideWhenDisabledEffect = effect(() => {
+    if (this._resolvedDisabled()) {
+      untracked(() => this.hide(0));
+    }
   });
 
   public ngAfterViewInit(): void {
@@ -101,8 +117,9 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
       .monitor(this._elementRef)
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe((origin) => {
+        this._isKeyboardFocused = origin === 'keyboard';
         if (!origin) {
-          this._ngZone.run(() => this.hide(0));
+          this._ngZone.run(() => this._handleFocusEnd());
         } else if (origin === 'keyboard') {
           this._ngZone.run(() => this.show());
         }
@@ -110,7 +127,7 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
   }
 
   public show(): void {
-    if (this.disabled() || !this.message() || this._tooltipInstance) {
+    if (this._resolvedDisabled() || !this.message() || this._tooltipInstance) {
       this._tooltipInstance?.abortHide();
       return;
     }
@@ -124,10 +141,9 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
     this._setTooltipInputs(
       this.message(),
       this._currentPosition() ?? this.position(),
-      this.size(),
-      this.variant(),
+      this._resolvedSize(),
+      this._resolvedVariant(),
       this.textAlign(),
-      this.hideDelay(),
       this.tooltipClass(),
       this.showPointer(),
     );
@@ -137,6 +153,13 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
       .subscribe(() => {
         this._detach();
       });
+    instance
+      .pointerLeave()
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe(() => {
+        this._ngZone.run(() => this._handleHoverEnd());
+      });
+    this._registry.activate(this, () => this._detach());
   }
 
   public hide(delay: number = this.hideDelay()): void {
@@ -154,6 +177,29 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
 
   public toggle(): void {
     this._tooltipInstance ? this.hide() : this.show();
+  }
+
+  /** The pointer left the trigger and the tooltip: keep the tooltip open while the trigger has keyboard focus. */
+  private _handleHoverEnd(): void {
+    if (this._isKeyboardFocused) {
+      this._showSubject.next();
+      return;
+    }
+    this.hide();
+  }
+
+  /** The trigger lost focus: keep the tooltip open while the pointer is over the trigger or the tooltip. */
+  private _handleFocusEnd(): void {
+    if (this._isTriggerHovered || this._tooltipInstance?.isPointerOver) {
+      return;
+    }
+    this.hide(0);
+  }
+
+  /** A click on the trigger hides the tooltip, even if the trigger keeps the focus. */
+  private _handlePointerDown(): void {
+    this._isKeyboardFocused = false;
+    this.hide(0);
   }
 
   private _createOverlay(): OverlayRef {
@@ -216,6 +262,7 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
     }
     this._componentRef?.destroy();
     this._tooltipInstance = null;
+    this._registry.deactivate(this);
   }
 
   private _updatePosition(overlayRef: OverlayRef): void {
@@ -245,7 +292,6 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
     size: IdsSizeType,
     variant: IdsTooltipVariantType,
     textAlign: IdsTooltipTextAlign,
-    hideDelay: number,
     tooltipClass: string | undefined,
     showPointer: boolean,
   ): void {
@@ -255,7 +301,6 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
       this._componentRef?.setInput('size', size);
       this._componentRef?.setInput('variant', variant);
       this._componentRef?.setInput('textAlign', textAlign);
-      this._componentRef?.setInput('mouseLeaveHideDelay', hideDelay);
       this._componentRef?.setInput('tooltipClass', tooltipClass);
       this._componentRef?.setInput('showPointer', showPointer);
     }
@@ -270,6 +315,7 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
       this._passiveListeners.push([
         'mouseenter',
         (): void => {
+          this._isTriggerHovered = true;
           this._setupPointerExitEventsIfNeeded();
           timer(this.showDelay())
             .pipe(takeUntil(this._showSubject))
@@ -303,7 +349,8 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
       const element = this._elementRef.nativeElement;
 
       if (elementUnderPointer !== element && !element.contains(elementUnderPointer)) {
-        this.hide();
+        this._isTriggerHovered = false;
+        this._handleHoverEnd();
       }
     }
   }
@@ -320,7 +367,14 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
         [
           'mouseleave',
           (): void => {
-            this.hide();
+            this._isTriggerHovered = false;
+            this._ngZone.run(() => this._handleHoverEnd());
+          },
+        ],
+        [
+          'mousedown',
+          (): void => {
+            this._ngZone.run(() => this._handlePointerDown());
           },
         ],
         [
@@ -387,6 +441,7 @@ export class IdsTooltipDirective extends DirectiveBaseWithDefaults<IdsTooltipDef
     if (this._componentRef) {
       this._tooltipInstance = null;
     }
+    this._registry.deactivate(this);
 
     this._passiveListeners.forEach(([
       event,

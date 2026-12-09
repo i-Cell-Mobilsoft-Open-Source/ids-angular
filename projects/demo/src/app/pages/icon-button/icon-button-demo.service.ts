@@ -33,6 +33,7 @@ type IconButtonInputControls = {
 
 type IconButtonHelperControls = {
   asLink: boolean;
+  tooltip: string;
 };
 
 @Injectable()
@@ -96,6 +97,13 @@ export class IconButtonDemoService {
       type: 'boolean',
       default: false,
       control: DemoControl.SWITCH,
+    },
+    tooltip: {
+      description: 'Tooltip message of the icon button (via idsTooltip). Also used as aria-label when no aria-label is set.',
+      type: 'string',
+      default: '',
+      demoDefault: 'Search',
+      control: DemoControl.TEXT,
     },
   };
 

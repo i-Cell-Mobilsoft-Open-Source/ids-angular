@@ -27,14 +27,15 @@ export class IdsTooltipComponent extends ComponentBase implements OnDestroy {
 
   private readonly _onHide = new Subject<void>();
   private readonly _hideSubject = new Subject<void>();
+  private readonly _pointerLeave = new Subject<void>();
   private _isHideTimerTicking = false;
+  private _isPointerOver = false;
 
   public message = input<string>();
   public position = input<IdsTooltipPositionType>();
   public size = input<IdsSizeType>();
   public variant = input<IdsTooltipVariantType>();
   public textAlign = input<IdsTooltipTextAlign>();
-  public mouseLeaveHideDelay = input<number>(0);
   public tooltipClass = input<string>();
   public showPointer = input<boolean>();
 
@@ -60,6 +61,10 @@ export class IdsTooltipComponent extends ComponentBase implements OnDestroy {
     return this._isHideTimerTicking;
   }
 
+  public get isPointerOver(): boolean {
+    return this._isPointerOver;
+  }
+
   public hide(delay: number): void {
     this._isHideTimerTicking = true;
     timer(delay)
@@ -74,25 +79,32 @@ export class IdsTooltipComponent extends ComponentBase implements OnDestroy {
     return this._onHide;
   }
 
+  public pointerLeave(): Observable<void> {
+    return this._pointerLeave;
+  }
+
   public abortHide(): void {
     this._hideSubject.next();
     this._isHideTimerTicking = false;
   }
 
   protected _handleMouseEnter(): void {
+    this._isPointerOver = true;
     if (this._isHideTimerTicking) {
       this.abortHide();
     }
   }
 
   protected _handleMouseLeave({ relatedTarget }: MouseEvent): void {
+    this._isPointerOver = false;
     if (!relatedTarget || !this.triggerElement?.contains(relatedTarget as Node)) {
-      this.hide(this.mouseLeaveHideDelay());
+      this._pointerLeave.next();
     }
   }
 
   public ngOnDestroy(): void {
     this._hideSubject.complete();
     this._onHide.complete();
+    this._pointerLeave.complete();
   }
 }

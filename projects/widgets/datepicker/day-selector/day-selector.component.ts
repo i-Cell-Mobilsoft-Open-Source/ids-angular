@@ -1,4 +1,5 @@
 import { IdsCalendarPage } from '../calendar/calendar-page';
+import { IdsDatepickerView } from '../types/datepicker-view';
 
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
 import { addDays, addMonths, addYears, clampDate, compareDates, endOfMonth, endOfWeek, equalDates, getDatesBetween, isValidDate, startOfMonth, startOfWeek } from '@i-cell/ids-angular/core';
@@ -24,6 +25,7 @@ const daysPerWeek = 7;
   },
 })
 export class IdsDaySelectorComponent extends IdsCalendarPage {
+  public override readonly pageView = IdsDatepickerView.DAY;
   public allowAdjacentMonthSelection = input.required<boolean>();
 
   public override headerLabel = computed<string>(() => (this._intl.getDaySelectorHeaderLabel(this._currentMonth()) ?? ''));

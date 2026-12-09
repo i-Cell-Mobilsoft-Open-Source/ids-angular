@@ -7,7 +7,7 @@ import { IdsDatepickerView, IdsDatepickerViewType } from '../types/datepicker-vi
 import { IdsYearSelectorComponent } from '../year-selector/year-selector.component';
 
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, inject, input, linkedSignal, OnInit, output, untracked, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, effect, inject, input, linkedSignal, OnInit, output, signal, untracked, viewChild, ViewEncapsulation } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IdsButtonComponent } from '@i-cell/ids-angular/button';
 import { clampDate, ComponentBaseWithDefaults, IdsSize, IdsSizeType, isValidDate, startOfMonth, startOfYear } from '@i-cell/ids-angular/core';
@@ -111,6 +111,33 @@ export class IdsCalendarComponent extends ComponentBaseWithDefaults<object> impl
       return clampDate(safeValue, min, max);
     },
     equal: (previous, current) => previous.getTime() === current.getTime(),
+  });
+
+  protected _liveAnnouncement = signal('');
+  private _lastAnnouncedPage: { label: string; view: IdsDatepickerViewType } | null = null;
+  private _announcePageChanges = effect(() => {
+    const view = this._view();
+    const page = this._calendarPage();
+
+    // While the view is switching, the previous page (and its label) is still rendered: wait for the new one
+    if (!page || page.pageView !== view) {
+      return;
+    }
+
+    const label = page.headerLabel();
+    if (!label) {
+      return;
+    }
+
+    const last = this._lastAnnouncedPage;
+    this._lastAnnouncedPage = { label, view };
+
+    // Nothing is announced when the calendar opens, only on later changes
+    if (!last || (last.label === label && last.view === view)) {
+      return;
+    }
+
+    this._liveAnnouncement.set(untracked(() => this._intl.getViewChangeAnnouncement(label, view, last.view !== view)));
   });
 
   public ngOnInit(): void {

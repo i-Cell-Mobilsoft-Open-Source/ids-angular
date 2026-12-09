@@ -339,7 +339,7 @@ describe('IdsCalendarComponent view switch button', () => {
     await render('day');
     const intl = TestBed.inject(IdsDatepickerIntl);
 
-    intl.switchToYearSelectorLabel = 'show years';
+    intl.switchToYearViewLabel = 'show years';
     intl.changes.next();
     fixture.detectChanges();
     expect(headerButton('switch').getAttribute('aria-label')).toBe('October 2026, show years');
@@ -348,5 +348,106 @@ describe('IdsCalendarComponent view switch button', () => {
     intl.changes.next();
     fixture.detectChanges();
     expect(headerButton('switch').getAttribute('aria-label')).toBe('year: October 2026');
+  });
+});
+
+describe('IdsCalendarComponent live region', () => {
+  let announcements: string[];
+  let observer: MutationObserver;
+
+  function liveRegion(): HTMLElement {
+    return fixture.nativeElement.querySelector('[aria-live]');
+  }
+
+  function headerButton(position: 'switch' | 'next'): HTMLButtonElement {
+    return fixture.nativeElement.querySelectorAll('.ids-calendar__header > button')[position === 'switch' ? 1 : 2];
+  }
+
+  async function update(): Promise<void> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    // flush the MutationObserver records
+    await Promise.resolve();
+  }
+
+  async function renderAndObserve(view: IdsDatepickerViewType): Promise<void> {
+    await render(view);
+    announcements = [];
+    observer = new MutationObserver(() => {
+      const text = liveRegion().textContent!.trim();
+      if (text && text !== announcements.at(-1)) {
+        announcements.push(text);
+      }
+    });
+    observer.observe(liveRegion(), { childList: true, characterData: true, subtree: true });
+  }
+
+  afterEach(() => observer?.disconnect());
+
+  it('renders an empty, visually hidden, polite live region inside the dialog', async() => {
+    await renderAndObserve('day');
+
+    expect(liveRegion().getAttribute('aria-live')).toBe('polite');
+    expect(liveRegion().getAttribute('aria-atomic')).toBe('true');
+    expect(liveRegion().classList).toContain('sr-only');
+    expect(liveRegion().closest('[role="dialog"]')).toBe(fixture.nativeElement);
+    expect(liveRegion().textContent!.trim()).toBe('');
+  });
+
+  it('announces the new month when paging with the header button', async() => {
+    await renderAndObserve('day');
+
+    headerButton('next').click();
+    await update();
+
+    expect(announcements).toEqual(['November 2026']);
+  });
+
+  it('announces the new month when keyboard navigation leaves the displayed month', async() => {
+    await renderAndObserve('day');
+    const focused = (): HTMLButtonElement => grid().querySelector('button[tabindex="0"]')!;
+
+    focused().dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true }));
+    await update();
+    expect(announcements).toEqual([]);
+
+    focused().dispatchEvent(new KeyboardEvent('keydown', { code: 'PageUp', bubbles: true }));
+    await update();
+    expect(announcements).toEqual(['September 2026']);
+  });
+
+  it('announces the view and its period on a view switch, without an intermediate label', async() => {
+    await renderAndObserve('day');
+
+    headerButton('switch').click();
+    await update();
+
+    expect(announcements).toEqual([`year view, ${grid().getAttribute('aria-label')}`]);
+  });
+
+  it('announces the month view after a year is chosen, and the day view after a month is chosen', async() => {
+    await renderAndObserve('year');
+
+    grid().querySelector<HTMLButtonElement>('[role="gridcell"] button:not([disabled])')!.click();
+    await update();
+    const year = grid().getAttribute('aria-label');
+    grid().querySelector<HTMLButtonElement>('button[aria-label^="February"]')!.click();
+    await update();
+
+    expect(announcements).toEqual([
+      `month view, ${year}`,
+      `day view, February ${year}`,
+    ]);
+  });
+
+  it('uses the intl texts', async() => {
+    await renderAndObserve('day');
+    const intl = TestBed.inject(IdsDatepickerIntl);
+    intl.yearViewLabel = 'years';
+
+    headerButton('switch').click();
+    await update();
+
+    expect(announcements).toEqual([`years, ${grid().getAttribute('aria-label')}`]);
   });
 });

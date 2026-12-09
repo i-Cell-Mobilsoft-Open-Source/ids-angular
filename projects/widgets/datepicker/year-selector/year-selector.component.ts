@@ -1,4 +1,5 @@
 import { IdsCalendarPage } from '../calendar/calendar-page';
+import { IdsDatepickerView } from '../types/datepicker-view';
 
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
 import { addYears, clampDate, createNormalizedDate, isValidDate, positiveModulus } from '@i-cell/ids-angular/core';
@@ -23,6 +24,7 @@ const yearsPerRow = 4;
   },
 })
 export class IdsYearSelectorComponent extends IdsCalendarPage {
+  public override readonly pageView = IdsDatepickerView.YEAR;
   public yearsPerPage = input.required<number>();
 
   private _firstYearOnPage = computed(() => {

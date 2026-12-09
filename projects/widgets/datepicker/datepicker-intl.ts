@@ -27,12 +27,35 @@ export class IdsDatepickerIntl {
   public prevYearsPageLabel = 'Previous page of years';
   public nextYearsPageLabel = 'Next page of years';
 
-  public switchToDaySelectorLabel = 'switch to day view';
-  public switchToYearSelectorLabel = 'switch to year view';
+  public dayViewLabel = 'day view';
+  public monthViewLabel = 'month view';
+  public yearViewLabel = 'year view';
+  public switchToDayViewLabel = `switch to ${this.dayViewLabel}`;
+  public switchToYearViewLabel = `switch to ${this.yearViewLabel}`;
 
+  /**
+   * Returns the label for the button that switches the calendar view to the specified target view.
+   */
   public getSwitchViewLabel(periodLabel: string, targetView: IdsDatepickerViewType): string {
-    const action = targetView === IdsDatepickerView.DAY ? this.switchToDaySelectorLabel : this.switchToYearSelectorLabel;
+    const action = targetView === IdsDatepickerView.DAY ? this.switchToDayViewLabel : this.switchToYearViewLabel;
     return periodLabel ? `${periodLabel}, ${action}` : action;
+  }
+
+  /**
+   * Text of the calendar's polite live region, announced when the displayed period or the view changes.
+   */
+  public getViewChangeAnnouncement(periodLabel: string, view: IdsDatepickerViewType, viewChanged: boolean): string {
+    if (!viewChanged) {
+      return periodLabel;
+    }
+
+    const viewLabels: Record<IdsDatepickerViewType, string> = {
+      [IdsDatepickerView.DAY]: this.dayViewLabel,
+      [IdsDatepickerView.MONTH]: this.monthViewLabel,
+      [IdsDatepickerView.YEAR]: this.yearViewLabel,
+    };
+
+    return `${viewLabels[view]}, ${periodLabel}`;
   }
 
   public getDayAriaLabel(date: Date): string | null {

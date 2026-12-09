@@ -1,6 +1,7 @@
 /* eslint-disable no-magic-numbers -- the specs are driven by concrete row and cell counts */
 import { IdsCalendarComponent } from './calendar.component';
 
+import { IdsDatepickerIntl } from '../datepicker-intl';
 import { IdsDatepickerViewType } from '../types/datepicker-view';
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -278,5 +279,74 @@ describe('IdsCalendarComponent current state', () => {
 
     expect(grid().querySelectorAll('button[aria-current]').length).toBe(0);
     expect(grid().querySelectorAll('[aria-current="false"]').length).toBe(0);
+  });
+});
+
+describe('IdsCalendarComponent view switch button', () => {
+  function headerButton(position: 'prev' | 'switch' | 'next'): HTMLButtonElement {
+    const index = { prev: 0, switch: 1, next: 2 }[position];
+    return fixture.nativeElement.querySelectorAll('.ids-calendar__header > button')[index];
+  }
+
+  async function click(button: HTMLButtonElement): Promise<void> {
+    button.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  it.each([
+    { view: 'day' as const, name: 'October 2026, switch to year view' },
+    { view: 'month' as const, name: '2026, switch to day view' },
+  ])('names the button with the visible period and the action in the $view view', async({ view, name }) => {
+    await render(view);
+
+    expect(headerButton('switch').getAttribute('aria-label')).toBe(name);
+    expect(headerButton('switch').hasAttribute('aria-description')).toBe(false);
+  });
+
+  it('starts the name with the visible text of the button', async() => {
+    for (const view of [
+      'day',
+      'month',
+      'year',
+    ] as const) {
+      await render(view);
+      const visibleText = headerButton('switch').textContent!.trim();
+
+      expect(visibleText).not.toBe('');
+      expect(headerButton('switch').getAttribute('aria-label')!.startsWith(`${visibleText}, `)).toBe(true);
+    }
+  });
+
+  it('uses the year range in the year view', async() => {
+    await render('year');
+
+    expect(headerButton('switch').getAttribute('aria-label')).toBe(`${grid().getAttribute('aria-label')}, switch to day view`);
+  });
+
+  it('follows page and view changes', async() => {
+    await render('day');
+
+    await click(headerButton('next'));
+    expect(headerButton('switch').getAttribute('aria-label')).toBe('November 2026, switch to year view');
+
+    await click(headerButton('switch'));
+    expect(grid().classList).toContain('ids-year-selector__years-grid');
+    expect(headerButton('switch').getAttribute('aria-label')).toMatch(/^\d{4} - \d{4}, switch to day view$/);
+  });
+
+  it('follows intl changes, including a custom word order', async() => {
+    await render('day');
+    const intl = TestBed.inject(IdsDatepickerIntl);
+
+    intl.switchToYearSelectorLabel = 'show years';
+    intl.changes.next();
+    fixture.detectChanges();
+    expect(headerButton('switch').getAttribute('aria-label')).toBe('October 2026, show years');
+
+    jest.spyOn(intl, 'getSwitchViewLabel').mockImplementation((period, target) => `${target}: ${period}`);
+    intl.changes.next();
+    fixture.detectChanges();
+    expect(headerButton('switch').getAttribute('aria-label')).toBe('year: October 2026');
   });
 });

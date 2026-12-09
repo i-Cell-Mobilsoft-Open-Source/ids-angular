@@ -1,3 +1,5 @@
+import { IdsDatepickerView, IdsDatepickerViewType } from './types/datepicker-view';
+
 import { Injectable } from '@angular/core';
 import { isValidDate } from '@i-cell/ids-angular/core';
 import { Subject } from 'rxjs';
@@ -25,8 +27,13 @@ export class IdsDatepickerIntl {
   public prevYearsPageLabel = 'Previous page of years';
   public nextYearsPageLabel = 'Next page of years';
 
-  public switchToDaySelectorLabel = 'Choose date';
-  public switchToYearSelectorLabel = 'Choose year and month';
+  public switchToDaySelectorLabel = 'switch to day view';
+  public switchToYearSelectorLabel = 'switch to year view';
+
+  public getSwitchViewLabel(periodLabel: string, targetView: IdsDatepickerViewType): string {
+    const action = targetView === IdsDatepickerView.DAY ? this.switchToDaySelectorLabel : this.switchToYearSelectorLabel;
+    return periodLabel ? `${periodLabel}, ${action}` : action;
+  }
 
   public getDayAriaLabel(date: Date): string | null {
     return this._formatDate(date, dayAriaLabelFormat);

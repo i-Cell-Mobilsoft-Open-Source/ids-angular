@@ -92,9 +92,13 @@ export class IdsCalendarComponent extends ComponentBaseWithDefaults<object> impl
     }
   });
 
-  protected _switchViewLabel = computed<string>(() => (
-    this._view() === IdsDatepickerView.DAY ? this._intl.switchToYearSelectorLabel : this._intl.switchToDaySelectorLabel
+  protected _switchViewTarget = computed<IdsDatepickerViewType>(() => (
+    this._view() === IdsDatepickerView.DAY ? IdsDatepickerView.YEAR : IdsDatepickerView.DAY
   ));
+
+  protected _switchViewLabel(): string {
+    return this._intl.getSwitchViewLabel(this._headerLabel(), this._switchViewTarget());
+  }
 
   protected _focusedDate = linkedSignal<{ min: Date | null; max: Date | null }, Date>({
     source: () => ({
@@ -146,15 +150,7 @@ export class IdsCalendarComponent extends ComponentBaseWithDefaults<object> impl
   }
 
   protected _switchView(): void {
-    switch (this._view()) {
-      case IdsDatepickerView.DAY:
-        this._view.set(IdsDatepickerView.YEAR);
-        break;
-      case IdsDatepickerView.YEAR:
-      case IdsDatepickerView.MONTH:
-        this._view.set(IdsDatepickerView.DAY);
-        break;
-    }
+    this._view.set(this._switchViewTarget());
   }
 
   private _setFocusedDate(date: Date | null): void {

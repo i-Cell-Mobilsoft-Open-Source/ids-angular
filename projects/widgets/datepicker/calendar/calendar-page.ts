@@ -36,6 +36,14 @@ export abstract class IdsCalendarPage implements AfterViewInit {
     this._moveFocusToCurrent();
   }
 
+  protected _chunk<T>(items: T[], size: number): T[][] {
+    const rows: T[][] = [];
+    for (let index = 0; index < items.length; index += size) {
+      rows.push(items.slice(index, index + size));
+    }
+    return rows;
+  }
+
   private _moveFocusToCurrent(): void {
     afterNextRender(() => {
       const focusedDayButton = this._element.nativeElement.querySelector(this._calendarButtonSelector) as HTMLButtonElement;

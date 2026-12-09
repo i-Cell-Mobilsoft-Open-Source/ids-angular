@@ -40,6 +40,8 @@ export class IdsYearSelectorComponent extends IdsCalendarPage {
     return years;
   });
 
+  protected _yearRows = computed(() => this._chunk(this._years(), yearsPerRow));
+
   public override headerLabel = computed<string>(() => `${this._years()[0]} - ${this._years().at(-1)}`);
 
   public override hasPreviousPage(): boolean {

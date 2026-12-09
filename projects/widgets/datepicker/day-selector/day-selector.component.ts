@@ -35,6 +35,7 @@ export class IdsDaySelectorComponent extends IdsCalendarPage {
   protected _gridStartDate = computed(() => startOfWeek(this._currentMonth(), firstDayOfWeekOffset));
   protected _gridEndDate = computed(() => endOfWeek(endOfMonth(this._currentMonth()), firstDayOfWeekOffset));
   protected _days = computed(() => getDatesBetween(this._gridStartDate(), this._gridEndDate()));
+  protected _weeks = computed(() => this._chunk(this._days(), daysPerWeek));
 
   protected _weekdayLabels = computed<string[]>(() =>
     this._days().slice(0, daysPerWeek).map((date: Date) => this._intl.getWeekdayHeaderLabel(date) ?? ''));

@@ -28,6 +28,8 @@ const lastMonth = 11;
 export class IdsMonthSelectorComponent extends IdsCalendarPage {
   protected _focusedYear = computed<number>(() => this.focusedDate().getFullYear());
 
+  protected readonly _monthRows = this._chunk(Array.from({ length: lastMonth + 1 }, (_nil, month) => month), monthsPerRow);
+
   protected _monthLabels = toSignal(this._intl.changes.pipe(startWith(null), map(() => {
     const currentYear = new Date().getFullYear();
     const monthLabels = Array.from({ length: 12 })

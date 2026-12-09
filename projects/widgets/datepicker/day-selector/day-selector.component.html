@@ -17,20 +17,27 @@
         @let isDisabled = _isDateDisabled(day) || (isAdjacentMonth && !allowAdjacentMonthSelection());
         @let tabIndex = isFocused ? 0 : -1;
         @let ariaLabel = _intl.getDayAriaLabel(day);
-        <div class="ids-calendar-cell" role="gridcell" [attr.aria-selected]="isSelected" [class.ids-calendar-cell-selected]="isSelected">
+        <div
+          class="ids-calendar-cell"
+          role="gridcell"
+          [attr.aria-selected]="isSelected"
+          [attr.aria-current]="isToday ? 'date' : null"
+          [class.ids-calendar-cell-selected]="isSelected"
+        >
           <button
             type="button"
             class="ids-day-selector__day-button ids-calendar-button"
             [attr.disabled]="isDisabled || null"
             [attr.aria-label]="ariaLabel"
-            [attr.aria-current]="isToday"
             [tabIndex]="tabIndex"
             [class.ids-calendar-button-not-current-month]="isAdjacentMonth && !isDisabled && !isSelected && !isToday"
             [class.ids-calendar-button-today]="isToday"
             [class.ids-calendar-button-selected]="isSelected"
             [class.ids-calendar-button-focused]="isFocused"
             (click)="_selectDate($event, day)"
-          >{{ dayLabel }}</button>
+          >
+            {{ dayLabel }}
+          </button>
         </div>
       }
     </div>

@@ -91,7 +91,7 @@ export class IdsYearSelectorComponent extends IdsCalendarPage {
   }
 
   protected _isCurrentYear(year: number): boolean {
-    return year === new Date().getFullYear();
+    return year === this._today.getFullYear();
   }
 
   protected _isYearDisabled(year: number): boolean {

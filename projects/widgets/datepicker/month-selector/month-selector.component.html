@@ -9,19 +9,25 @@
         @let tabIndex = isFocused ? 0 : -1;
         @let isDisabled = _isMonthDisabled(month);
         @let ariaLabel = _intl.getMonthAriaLabel(_getMonthAsDate(month));
-        <div class="ids-calendar-cell" role="gridcell" [attr.aria-selected]="isSelected">
+        <div
+          class="ids-calendar-cell"
+          role="gridcell"
+          [attr.aria-selected]="isSelected"
+          [attr.aria-current]="isCurrentMonth ? 'true' : null"
+        >
           <button
             type="button"
             class="ids-month-selector__month-button ids-calendar-button"
             [attr.disabled]="isDisabled || null"
             [attr.aria-label]="ariaLabel"
-            [attr.aria-current]="isCurrentMonth"
             [tabIndex]="tabIndex"
             [class.ids-month-selector__month-button--current-month]="isCurrentMonth"
             [class.ids-calendar-button-selected]="isSelected"
             [class.ids-calendar-button-focused]="isFocused"
             (click)="_selectMonth($event, month)"
-            >{{ monthLabel }}</button>
+          >
+            {{ monthLabel }}
+          </button>
         </div>
       }
     </div>

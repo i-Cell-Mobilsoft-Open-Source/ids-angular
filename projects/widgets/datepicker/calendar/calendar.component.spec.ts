@@ -167,3 +167,116 @@ describe('IdsCalendarComponent selection state', () => {
     expect(selectedCells().length).toBe(0);
   });
 });
+
+describe('IdsCalendarComponent current state', () => {
+  const today = new Date('2026-10-20T10:00:00');
+
+  beforeEach(() => {
+    jest.useFakeTimers({
+      now: today,
+      doNotFake: [
+        'nextTick',
+        'setImmediate',
+        'clearImmediate',
+        'setTimeout',
+        'clearTimeout',
+        'setInterval',
+        'clearInterval',
+        'queueMicrotask',
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+        'requestIdleCallback',
+        'cancelIdleCallback',
+        'performance',
+        'hrtime',
+      ],
+    });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  function cell(text: string): HTMLElement {
+    return Array.from(grid().querySelectorAll<HTMLElement>('[role="gridcell"]'))
+      .find((gridcell) => gridcell.textContent!.trim() === text && !gridcell.querySelector('.ids-calendar-button-not-current-month'))!;
+  }
+
+  function currentCells(): HTMLElement[] {
+    return Array.from(grid().querySelectorAll<HTMLElement>('[aria-current]'));
+  }
+
+  async function setValue(value: Date | null): Promise<void> {
+    fixture.componentRef.setInput('value', value);
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  async function gotoNextPage(): Promise<void> {
+    (fixture.nativeElement.querySelector('.ids-calendar__header button:last-child') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  it('marks today with aria-current="date" separately from the selected day', async() => {
+    await render('day');
+
+    expect(currentCells()).toEqual([cell('20')]);
+    expect(cell('20').getAttribute('aria-current')).toBe('date');
+    expect(cell('20').getAttribute('aria-selected')).toBe('false');
+    expect(cell('15').getAttribute('aria-selected')).toBe('true');
+    expect(cell('15').hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('keeps both states when today is the selected day', async() => {
+    await render('day');
+    await setValue(new Date('2026-10-20T00:00:00'));
+
+    expect(cell('20').getAttribute('aria-current')).toBe('date');
+    expect(cell('20').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('marks the current month with aria-current="true" separately from the selected month', async() => {
+    await render('month');
+    await setValue(new Date('2026-03-01T00:00:00'));
+
+    expect(currentCells()).toEqual([cell('Oct')]);
+    expect(cell('Oct').getAttribute('aria-current')).toBe('true');
+    expect(cell('Oct').getAttribute('aria-selected')).toBe('false');
+    expect(cell('Mar').getAttribute('aria-selected')).toBe('true');
+    expect(cell('Mar').hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('marks the current year with aria-current="true" separately from the selected year', async() => {
+    await render('year');
+    await setValue(new Date('2024-05-01T00:00:00'));
+
+    expect(currentCells()).toEqual([cell('2026')]);
+    expect(cell('2026').getAttribute('aria-current')).toBe('true');
+    expect(cell('2026').getAttribute('aria-selected')).toBe('false');
+    expect(cell('2024').getAttribute('aria-selected')).toBe('true');
+    expect(cell('2024').hasAttribute('aria-current')).toBe(false);
+  });
+
+  it.each([
+    'day',
+    'month',
+    'year',
+  ] as const)('has no current cell on a %s page without today', async(view) => {
+    await render(view);
+    await gotoNextPage();
+
+    expect(currentCells().length).toBe(0);
+  });
+
+  it.each([
+    'day',
+    'month',
+    'year',
+  ] as const)('sets aria-current only on gridcells in the %s view', async(view) => {
+    await render(view);
+
+    expect(grid().querySelectorAll('button[aria-current]').length).toBe(0);
+    expect(grid().querySelectorAll('[aria-current="false"]').length).toBe(0);
+  });
+});

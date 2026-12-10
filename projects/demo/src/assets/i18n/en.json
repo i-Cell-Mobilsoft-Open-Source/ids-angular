@@ -1052,7 +1052,7 @@
       },
       "DEFAULT_CONFIG": {
         "TITLE": "Default configuration",
-        "DESCRIPTION": "Position, size, appearance, viewportMargin, and newestAtStartPosition are application-level defaults. Provide IDS_SNACKBAR_DEFAULT_CONFIG in app.config.ts to override IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY values for the whole app.",
+        "DESCRIPTION": "Position, size, buttonAppearance, viewportMargin, and newestAtStartPosition are application-level defaults. Provide IDS_SNACKBAR_DEFAULT_CONFIG in app.config.ts to override IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY values for the whole app.",
         "CONTENT": {
           "MESSAGE": "Snackbar opened with the current application default configuration."
         }

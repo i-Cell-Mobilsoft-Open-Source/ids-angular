@@ -17,7 +17,7 @@ const SNACKBAR_DOCS_PATH = 'snackbar/snackbar.component.docs.json';
 type SnackbarInputControls = {
   message: string,
   size: IdsSizeType | null,
-  appearance: IdsButtonAppearanceType | null,
+  buttonAppearance: IdsButtonAppearanceType | null,
   variant: IdsSnackbarVariantType,
   icon: string | undefined,
   useDefaultIcon: boolean,
@@ -61,10 +61,10 @@ export class SnackbarDemoService implements OnDestroy {
         ...convertEnumToStringArray(IdsSize),
       ],
     },
-    appearance: {
-      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'appearance'),
+    buttonAppearance: {
+      description: this._widgetDocs.getDescription(SNACKBAR_DOCS_PATH, 'buttonAppearance'),
       type: 'IdsButtonAppearanceType | undefined',
-      default: defaultConfig.appearance,
+      default: defaultConfig.buttonAppearance,
       control: DemoControl.SELECT,
       list: [
         '',
@@ -255,7 +255,7 @@ export class SnackbarDemoService implements OnDestroy {
     this._snackbarService.add({
       message: this.model.message,
       size: this.model.size || undefined,
-      appearance: this.model.appearance || undefined,
+      buttonAppearance: this.model.buttonAppearance || undefined,
       icon: this.helperModel.useCustomIcon ? this.model.icon : undefined,
       useDefaultIcon: this.model.useDefaultIcon,
       variant: this.model.variant,

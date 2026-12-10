@@ -134,7 +134,7 @@ describe('IdsSnackbarService button configuration', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: IDS_SNACKBAR_DEFAULT_CONFIG, useValue: { size: 'spacious', appearance: 'text' } },
+        { provide: IDS_SNACKBAR_DEFAULT_CONFIG, useValue: { size: 'spacious', buttonAppearance: 'text' } },
       ],
     });
     disableGroupAnimations();
@@ -155,7 +155,7 @@ describe('IdsSnackbarService button configuration', () => {
       actions: [{ label: 'Custom action', action: jest.fn() }],
       allowDismiss: true,
       closeButtonLabel,
-      appearance: 'filled',
+      buttonAppearance: 'filled',
     });
     TestBed.tick();
     const snackbars = TestBed.inject(OverlayContainer).getContainerElement().querySelectorAll('ids-snackbar');

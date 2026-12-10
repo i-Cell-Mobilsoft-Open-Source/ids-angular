@@ -38,7 +38,7 @@ describe('SnackbarDemoService preview configuration', () => {
     service.helperModel.useAction = true;
   });
 
-  it('shares snackbar size and appearance across all buttons', () => {
+  it('shares snackbar size and button appearance across all buttons', () => {
     service.helperModel.defaultSize = 'spacious';
     service.openSnackbar();
     TestBed.tick();
@@ -47,7 +47,7 @@ describe('SnackbarDemoService preview configuration', () => {
     expect(overlay.querySelector('[idsButton]')?.classList).toContain('ids-button-spacious');
     expect(overlay.querySelector('[idsIconButton]')?.classList).toContain('ids-icon-button-spacious');
 
-    service.model.appearance = 'text';
+    service.model.buttonAppearance = 'text';
     service.openSnackbar();
     TestBed.tick();
 

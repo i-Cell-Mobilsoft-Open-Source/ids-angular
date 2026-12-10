@@ -37,17 +37,17 @@ export class IdsSnackbarComponent extends ComponentBaseWithDefaults<IdsSnackbarD
 
   protected readonly _defaultConfig = this._getDefaultConfig(IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY(), IDS_SNACKBAR_DEFAULT_CONFIG);
 
-  /** Shared button appearance; does not affect the snackbar container. */
-  public appearance = input<IdsButtonAppearanceType | undefined>();
+  /** Shared appearance of all action and close buttons. */
+  public buttonAppearance = input<IdsButtonAppearanceType | undefined>();
 
   /** Snackbar size; defaults to the application-wide size. All buttons inherit it. */
   public size = input<IdsSizeType | undefined>();
 
   protected _size = computed(() => this.size() ?? this._defaultConfig.size);
-  private _explicitAppearance = computed(() => this.appearance() ?? this._defaultConfig.appearance);
-  protected _appearance = computed(() => this._explicitAppearance() ?? IdsButtonAppearance.OUTLINED);
+  private _explicitButtonAppearance = computed(() => this.buttonAppearance() ?? this._defaultConfig.buttonAppearance);
+  protected _buttonAppearance = computed(() => this._explicitButtonAppearance() ?? IdsButtonAppearance.OUTLINED);
   protected _closeIconButtonAppearance = computed<IdsIconButtonAppearanceType>(() => {
-    const appearance = this._explicitAppearance();
+    const appearance = this._explicitButtonAppearance();
     return !appearance || appearance === IdsButtonAppearance.TEXT ? IdsIconButtonAppearance.STANDARD : appearance;
   });
 

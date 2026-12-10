@@ -16,7 +16,7 @@ export interface IdsSnackbarDefaultConfig {
    * Null keeps the default look: outlined action/label buttons and a standard icon close button.
    * An explicit filled/outlined value is applied to the icon close button too; text maps to standard.
    */
-  appearance?: IdsButtonAppearanceType | null
+  buttonAppearance?: IdsButtonAppearanceType | null
   variant?: IdsSnackbarVariantType
   position?: IdsSnackbarPositionType
   newestAtStartPosition?: boolean
@@ -34,7 +34,7 @@ export const IDS_SNACKBAR_DEFAULT_CONFIG = new InjectionToken<IdsSnackbarDefault
 export function IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY(): (Required<IdsSnackbarDefaultConfig>) {
   return {
     size: IdsSize.COMFORTABLE,
-    appearance: null,
+    buttonAppearance: null,
     variant: IdsSnackbarVariant.DARK,
     position: IdsSnackbarPosition.BOTTOM_CENTER,
     newestAtStartPosition: false,

@@ -7,7 +7,8 @@ export interface IdsSnackbarData {
   message: string
   /** Snackbar size; defaults to the application-wide size. All buttons inherit it. */
   size?: IdsSizeType
-  appearance?: IdsButtonAppearanceType
+  /** Shared appearance of all action and close buttons. */
+  buttonAppearance?: IdsButtonAppearanceType
   variant?: IdsSnackbarVariantType
   icon?: string
   /** Use the variant's default icon when no icon is provided. Defaults to true. */

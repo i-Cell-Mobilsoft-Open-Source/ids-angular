@@ -49,7 +49,7 @@ export default {
         const snackbarService = injector.get(IdsSnackbarService);
         snackbarService.add({
           message: props.message,
-          appearance: props.appearance,
+          buttonAppearance: props.buttonAppearance,
           variant: props.variant,
           allowDismiss: props.allowDismiss,
           autoClose: props.autoClose,
@@ -66,7 +66,7 @@ export default {
     `,
   }),
   argTypes: {
-    appearance: selectControlOptions(IdsButtonAppearance),
+    buttonAppearance: selectControlOptions(IdsButtonAppearance),
     message: {
       control: 'text',
     },

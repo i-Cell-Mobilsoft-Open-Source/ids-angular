@@ -76,7 +76,7 @@
     },
     "type": "IdsSizeType | undefined"
   },
-  "appearance": {
+  "buttonAppearance": {
     "description": {
       "en": "Shared appearance of all action and close buttons: filled, outlined, or text. When not set, action and label close buttons are outlined and the icon close button is standard. The icon close button also uses standard for text, but filled or outlined when set explicitly, so an explicit outlined differs from leaving it unset. Does not change the snackbar container styling. Can also be configured application-wide with IDS_SNACKBAR_DEFAULT_CONFIG.",
       "hu": "Az összes műveleti és bezárógomb közös megjelenése: filled, outlined vagy text. Megadás nélkül a műveleti és feliratos bezárógombok outlined, az ikonos bezárógomb standard megjelenésű. Text esetén is standard az ikonos bezárógomb, kifejezetten megadott filled vagy outlined értéknél viszont azt veszi fel, ezért a megadott outlined nem azonos a megadás nélküli állapottal. A Snackbar konténerének stílusát nem módosítja. Az IDS_SNACKBAR_DEFAULT_CONFIG segítségével alkalmazásszinten is beállítható."

@@ -1,13 +1,13 @@
-import { MIN_DURATION, READ_SPEED_PER_ACTION, READ_SPEED_PER_CHAR } from './snackbar-defaults';
+import { IDS_SNACKBAR_DEFAULT_CONFIG, IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY, IdsSnackbarDefaultConfig, MIN_DURATION, READ_SPEED_PER_ACTION, READ_SPEED_PER_CHAR } from './snackbar-defaults';
 import { IdsSnackbarAction } from './types/snackbar-data.type';
 import { IdsSnackbarVariant, IdsSnackbarVariantType } from './types/snackbar-variant.type';
 
 import { A11yModule } from '@angular/cdk/a11y';
 import { AfterViewInit, ChangeDetectionStrategy, Component, computed, input, OnDestroy, output, ViewEncapsulation } from '@angular/core';
-import { IdsButtonAppearance, IdsButtonComponent, IdsButtonVariant } from '@i-cell/ids-angular/button';
-import { coerceBooleanAttribute, ComponentBase, IdsSize } from '@i-cell/ids-angular/core';
+import { IdsButtonAppearance, IdsButtonAppearanceType, IdsButtonComponent, IdsButtonVariant } from '@i-cell/ids-angular/button';
+import { coerceBooleanAttribute, ComponentBaseWithDefaults, IdsSizeType } from '@i-cell/ids-angular/core';
 import { IdsIconComponent } from '@i-cell/ids-angular/icon';
-import { IdsIconButtonAppearance, IdsIconButtonComponent } from '@i-cell/ids-angular/icon-button';
+import { IdsIconButtonAppearance, IdsIconButtonAppearanceType, IdsIconButtonComponent } from '@i-cell/ids-angular/icon-button';
 import { Subject, timer } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -28,20 +28,35 @@ import { takeUntil } from 'rxjs/operators';
     '(mouseleave)': '_onMouseLeave()',
   },
 })
-export class IdsSnackbarComponent extends ComponentBase implements AfterViewInit, OnDestroy {
+export class IdsSnackbarComponent extends ComponentBaseWithDefaults<IdsSnackbarDefaultConfig> implements AfterViewInit, OnDestroy {
   protected override get _hostName(): string {
     return 'snackbar';
   }
 
   private readonly _autoCloseSubject = new Subject<void>();
 
-  protected readonly _size = IdsSize;
-  protected readonly _iconButtonAppearance = IdsIconButtonAppearance;
-  protected readonly _buttonAppearance = IdsButtonAppearance;
+  protected readonly _defaultConfig = this._getDefaultConfig(IDS_SNACKBAR_DEFAULT_CONFIG_FACTORY(), IDS_SNACKBAR_DEFAULT_CONFIG);
+
+  /** Shared appearance of all action and close buttons. */
+  public buttonAppearance = input<IdsButtonAppearanceType | undefined>();
+
+  /** Snackbar size; defaults to the application-wide size. All buttons inherit it. */
+  public size = input<IdsSizeType | undefined>();
+
+  protected _size = computed(() => this.size() ?? this._defaultConfig.size);
+  private _explicitButtonAppearance = computed(() => this.buttonAppearance() ?? this._defaultConfig.buttonAppearance);
+  protected _buttonAppearance = computed(() => this._explicitButtonAppearance() ?? IdsButtonAppearance.OUTLINED);
+  protected _closeIconButtonAppearance = computed<IdsIconButtonAppearanceType>(() => {
+    const appearance = this._explicitButtonAppearance();
+    return !appearance || appearance === IdsButtonAppearance.TEXT ? IdsIconButtonAppearance.STANDARD : appearance;
+  });
 
   public message = input.required<string>();
   public variant = input<IdsSnackbarVariantType | undefined>();
   public icon = input<string | undefined>();
+  public useDefaultIcon = input<boolean, boolean | undefined>(true, {
+    transform: (value) => (value === undefined ? true : coerceBooleanAttribute(value)),
+  });
 
   protected _variant = computed(() => this.variant() ?? IdsSnackbarVariant.INFO);
   public actions = input<IdsSnackbarAction[] | undefined>([]);
@@ -58,10 +73,13 @@ export class IdsSnackbarComponent extends ComponentBase implements AfterViewInit
     return Math.max(this.message().length * READ_SPEED_PER_CHAR + actionReadDuration, MIN_DURATION);
   });
 
+  protected _hasCloseIconButton = computed(() => this.allowDismiss() && !this.closeButtonLabel());
+
   protected _hostClasses = computed(() =>
     this._getHostClasses([
       this._variant(),
-      this.allowDismiss() && !this.closeButtonLabel() ? 'width-close-x-button' : null,
+      this._size(),
+      this._hasCloseIconButton() ? 'width-close-x-button' : null,
     ]),
   );
 
@@ -88,7 +106,7 @@ export class IdsSnackbarComponent extends ComponentBase implements AfterViewInit
     }
   });
 
-  protected _safeIcon = computed(() => this.icon() ?? this._defaultIcon());
+  protected _safeIcon = computed(() => this.icon() ?? (this.useDefaultIcon() ? this._defaultIcon() : null));
 
   protected _onMouseEnter(): void {
     this._stopTimer();

@@ -451,3 +451,134 @@ describe('IdsCalendarComponent live region', () => {
     expect(announcements).toEqual([`years, ${grid().getAttribute('aria-label')}`]);
   });
 });
+
+describe('IdsCalendarComponent weekday headers', () => {
+  function columnheaders(): HTMLElement[] {
+    return Array.from(grid().querySelectorAll<HTMLElement>('[role="columnheader"]'));
+  }
+
+  function visibleLabels(): string[] {
+    return columnheaders().map((header) => header.querySelector('.ids-calendar-weekday-label')!.textContent!.trim());
+  }
+
+  function hiddenLabels(): string[] {
+    return columnheaders().map((header) => header.querySelector('.sr-only')!.textContent!.trim());
+  }
+
+  it('keeps the short label visible but hides it from assistive technologies', async() => {
+    await render('day');
+
+    expect(visibleLabels()).toEqual([
+      'M',
+      'T',
+      'W',
+      'T',
+      'F',
+      'S',
+      'S',
+    ]);
+    columnheaders().forEach((header) => {
+      expect(header.querySelector('.ids-calendar-weekday-label')!.getAttribute('aria-hidden')).toBe('true');
+    });
+  });
+
+  it('exposes the full weekday name, starting on Monday, as visually hidden text', async() => {
+    await render('day');
+
+    expect(hiddenLabels()).toEqual([
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ]);
+  });
+
+  it('uses the localized names from the intl and follows its changes', async() => {
+    await render('day');
+    const intl = TestBed.inject(IdsDatepickerIntl);
+    const hungarianLong = new Intl.DateTimeFormat('hu-HU', { weekday: 'long' });
+    const hungarianNarrow = new Intl.DateTimeFormat('hu-HU', { weekday: 'narrow' });
+    jest.spyOn(intl, 'getWeekdayAriaLabel').mockImplementation((date) => hungarianLong.format(date));
+    jest.spyOn(intl, 'getWeekdayHeaderLabel').mockImplementation((date) => hungarianNarrow.format(date));
+
+    intl.changes.next();
+    fixture.detectChanges();
+
+    expect(hiddenLabels()[0]).toBe('hétfő');
+    expect(hiddenLabels()[6]).toBe('vasárnap');
+    expect(visibleLabels()[0]).toBe('H');
+  });
+});
+
+describe('IdsCalendarComponent intl updates', () => {
+  const hungarianMonth = new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long' });
+  let intl: IdsDatepickerIntl;
+
+  function headerButtons(): HTMLButtonElement[] {
+    return Array.from(fixture.nativeElement.querySelectorAll('.ids-calendar__header > button'));
+  }
+
+  function liveRegion(): HTMLElement {
+    return fixture.nativeElement.querySelector('[aria-live]');
+  }
+
+  async function changeIntl(change: () => void): Promise<void> {
+    change();
+    intl.changes.next();
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  beforeEach(() => {
+    intl = TestBed.inject(IdsDatepickerIntl);
+  });
+
+  it.each([
+    { view: 'day' as const, prev: 'Előző hónap', next: 'Következő hónap' },
+    { view: 'month' as const, prev: 'Előző év', next: 'Következő év' },
+    { view: 'year' as const, prev: 'Előző évek', next: 'Következő évek' },
+  ])('updates the previous and next page labels of the open $view view', async({ view, prev, next }) => {
+    await render(view);
+
+    await changeIntl(() => {
+      intl.prevMonthLabel = 'Előző hónap';
+      intl.nextMonthLabel = 'Következő hónap';
+      intl.prevYearLabel = 'Előző év';
+      intl.nextYearLabel = 'Következő év';
+      intl.prevYearsPageLabel = 'Előző évek';
+      intl.nextYearsPageLabel = 'Következő évek';
+    });
+
+    expect(headerButtons()[0].getAttribute('aria-label')).toBe(prev);
+    expect(headerButtons()[2].getAttribute('aria-label')).toBe(next);
+  });
+
+  it('updates the month and year shown in the day view header', async() => {
+    await render('day');
+
+    await changeIntl(() => {
+      jest.spyOn(intl, 'getDaySelectorHeaderLabel').mockImplementation((date) => hungarianMonth.format(date));
+    });
+
+    expect(headerButtons()[1].textContent!.trim()).toBe('2026. október');
+    expect(headerButtons()[1].getAttribute('aria-label')).toBe('2026. október, switch to year view');
+    expect(grid().getAttribute('aria-label')).toBe('2026. október');
+  });
+
+  it('does not announce an intl change as a page change, but announces later page changes with the new texts', async() => {
+    await render('day');
+
+    await changeIntl(() => {
+      jest.spyOn(intl, 'getDaySelectorHeaderLabel').mockImplementation((date) => hungarianMonth.format(date));
+    });
+    expect(liveRegion().textContent!.trim()).toBe('');
+
+    headerButtons()[2].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(liveRegion().textContent!.trim()).toBe('2026. november');
+  });
+});

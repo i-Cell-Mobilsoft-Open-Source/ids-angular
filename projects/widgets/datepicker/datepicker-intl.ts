@@ -9,6 +9,7 @@ const monthLabelFormat = new Intl.DateTimeFormat('en-GB', { month: 'short' });
 const monthAriaLabelFormat = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'long' });
 const daySelectorHeaderLabelFormat = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'long' });
 const weekdayLabelFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'narrow' });
+const weekdayAriaLabelFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
 
 @Injectable({ providedIn: 'root' })
 export class IdsDatepickerIntl {
@@ -76,6 +77,10 @@ export class IdsDatepickerIntl {
 
   public getWeekdayHeaderLabel(date: Date): string | null {
     return this._formatDate(date, weekdayLabelFormat);
+  }
+
+  public getWeekdayAriaLabel(date: Date): string | null {
+    return this._formatDate(date, weekdayAriaLabelFormat);
   }
 
   protected _formatDate(date: unknown, dateFormat: Intl.DateTimeFormat): string | null {

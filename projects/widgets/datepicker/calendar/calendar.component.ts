@@ -8,12 +8,13 @@ import { IdsYearSelectorComponent } from '../year-selector/year-selector.compone
 
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, effect, inject, input, linkedSignal, OnInit, output, signal, untracked, viewChild, ViewEncapsulation } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { IdsButtonComponent } from '@i-cell/ids-angular/button';
 import { clampDate, ComponentBaseWithDefaults, IdsSize, IdsSizeType, isValidDate, startOfMonth, startOfYear } from '@i-cell/ids-angular/core';
 import { IdsIconComponent } from '@i-cell/ids-angular/icon';
 import { IdsIconButtonComponent } from '@i-cell/ids-angular/icon-button';
 import { IdsOverlayPanelAppearanceType } from '@i-cell/ids-angular/overlay-panel';
+import { map, startWith } from 'rxjs';
 
 @Component({
   selector: 'ids-calendar',
@@ -71,6 +72,7 @@ export class IdsCalendarComponent extends ComponentBaseWithDefaults<object> impl
   protected _headerLabel = computed<string>(() => this._calendarPage()?.headerLabel() ?? '');
 
   protected _prevPageLabel = computed<string>(() => {
+    this._intlChangeIndex();
     switch (this._view()) {
       case IdsDatepickerView.DAY:
         return this._intl.prevMonthLabel;
@@ -82,6 +84,7 @@ export class IdsCalendarComponent extends ComponentBaseWithDefaults<object> impl
   });
 
   protected _nextPageLabel = computed<string>(() => {
+    this._intlChangeIndex();
     switch (this._view()) {
       case IdsDatepickerView.DAY:
         return this._intl.nextMonthLabel;
@@ -114,7 +117,7 @@ export class IdsCalendarComponent extends ComponentBaseWithDefaults<object> impl
   });
 
   protected _liveAnnouncement = signal('');
-  private _lastAnnouncedPage: { label: string; view: IdsDatepickerViewType } | null = null;
+  private _lastAnnouncedPage: { label: string; view: IdsDatepickerViewType; intlChangeIndex: number } | null = null;
   private _announcePageChanges = effect(() => {
     const view = this._view();
     const page = this._calendarPage();
@@ -129,16 +132,20 @@ export class IdsCalendarComponent extends ComponentBaseWithDefaults<object> impl
       return;
     }
 
+    const intlChangeIndex = this._intlChangeIndex();
     const last = this._lastAnnouncedPage;
-    this._lastAnnouncedPage = { label, view };
+    this._lastAnnouncedPage = { label, view, intlChangeIndex };
 
-    // Nothing is announced when the calendar opens, only on later changes
-    if (!last || (last.label === label && last.view === view)) {
+    // Nothing is announced when the calendar opens, only on later changes.
+    // A label that only changed because of new intl texts is not a page change either.
+    if (!last || (last.label === label && last.view === view) || last.intlChangeIndex !== intlChangeIndex) {
       return;
     }
 
     this._liveAnnouncement.set(untracked(() => this._intl.getViewChangeAnnouncement(label, view, last.view !== view)));
   });
+
+  private _intlChangeIndex = toSignal(this._intl.changes.pipe(startWith(null), map((_nil, index) => index)), { requireSync: true });
 
   public ngOnInit(): void {
     this._intl.changes.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => this._cdRef.markForCheck());

@@ -2,7 +2,8 @@ import { IdsDatepickerIntl } from '../datepicker-intl';
 import { IdsDatepickerViewType } from '../types/datepicker-view';
 
 import { afterNextRender, AfterViewInit, ChangeDetectorRef, Directive, ElementRef, inject, Injector, input, model, output, Signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { map, startWith } from 'rxjs';
 
 @Directive()
 export abstract class IdsCalendarPage implements AfterViewInit {
@@ -14,6 +15,10 @@ export abstract class IdsCalendarPage implements AfterViewInit {
   private _injector = inject(Injector);
   private _cdRef = inject(ChangeDetectorRef);
   protected _intl = inject(IdsDatepickerIntl);
+  // signal-based version of the intl change subject to leverage it in computed signals
+  protected readonly _intlChangeIndex = toSignal(
+    this._intl.changes.pipe(startWith(null), map((_nil, index) => index)), { requireSync: true },
+  );
 
   public value = input<Date | null>(null);
   public focusedDate = model.required<Date>();

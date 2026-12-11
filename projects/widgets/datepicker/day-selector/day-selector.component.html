@@ -1,8 +1,9 @@
 <div class="ids-day-selector__days-grid ids-calendar-grid" role="grid" [attr.aria-label]="headerLabel()">
   <div class="ids-calendar-row" role="row">
-    @for (label of _weekdayLabels(); track $index) {
+    @for (weekday of _weekdays(); track $index) {
       <div class="ids-calendar-cell" role="columnheader">
-        <span class="ids-day-selector__header--label ids-calendar-weekday-label">{{ label }}</span>
+        <span class="ids-day-selector__header--label ids-calendar-weekday-label" aria-hidden="true">{{ weekday.label }}</span>
+        <span class="sr-only">{{ weekday.ariaLabel }}</span>
       </div>
     }
   </div>

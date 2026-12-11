@@ -2058,6 +2058,13 @@
       "DISABLED": {
         "TITLE": "Disabled icon button",
         "DESCRIPTION": "Disabled icon buttons cannot be clicked. Disabled state is shown for filled, outlined, and standard appearances."
+      },
+      "TOOLTIP": {
+        "TITLE": "Icon button with tooltip",
+        "DESCRIPTION": "An icon button needs a tooltip, as it is the only visual description of its function. The tooltip text is also used as the aria-label of the icon button, if no aria-label is given. The tooltip inherits the size, the variant (light icon buttons get a light tooltip) and the disabled state of the icon button, which can be overridden with idsTooltipSize, idsTooltipVariant and idsTooltipDisabled. The tooltip opens on hover with a delay, and immediately on keyboard focus. It stays open while the icon button is hovered or has keyboard focus, and closes on click or Escape. Only one tooltip is shown at a time.",
+        "INHERITED_SIZE": "Dense tooltip, inherited from the icon button",
+        "INHERITED_DISABLED": "This tooltip is not shown, because the icon button is disabled",
+        "INHERITED_VARIANT": "Light tooltip, inherited from the light icon button"
       }
     }
   },

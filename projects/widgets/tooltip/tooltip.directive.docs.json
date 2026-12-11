@@ -1,8 +1,8 @@
 {
   "disabled": {
     "description": {
-      "en": "Determines if the tooltip is disabled.",
-      "hu": "A súgóbuborék letiltása."
+      "en": "Determines if the tooltip is disabled. When not set, it inherits the disabled state of its host component (e.g. icon button).",
+      "hu": "A súgóbuborék letiltása. Ha nincs megadva, a gazda komponens (pl. ikon gomb) letiltott állapotát örökli."
     },
     "type": "boolean"
   },
@@ -50,8 +50,8 @@
   },
   "size": {
     "description": {
-      "en": "The size of the tooltip.",
-      "hu": "A súgóbuborék mérete."
+      "en": "The size of the tooltip. When not set, it inherits the size of its host component (e.g. icon button), otherwise the default config is used.",
+      "hu": "A súgóbuborék mérete. Ha nincs megadva, a gazda komponens (pl. ikon gomb) méretét örökli, ennek hiányában az alapértelmezett konfiguráció érvényes."
     },
     "type": "IdsSizeType"
   },
@@ -78,8 +78,8 @@
   },
   "variant": {
     "description": {
-      "en": "The variant or style of the tooltip.",
-      "hu": "A súgóbuborék stílusváltozata."
+      "en": "The variant or style of the tooltip. When not set, it inherits from its host component (e.g. light for a light icon button), otherwise the default config is used.",
+      "hu": "A súgóbuborék stílusváltozata. Ha nincs megadva, a gazda komponenstől örökli (pl. világos ikon gombnál világos), ennek hiányában az alapértelmezett konfiguráció érvényes."
     },
     "type": "IdsTooltipVariantType"
   }

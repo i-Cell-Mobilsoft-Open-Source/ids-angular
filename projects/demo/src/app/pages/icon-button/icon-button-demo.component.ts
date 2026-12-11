@@ -11,6 +11,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IdsIconComponent } from '@i-cell/ids-angular/icon';
 import { IdsIconButtonComponent } from '@i-cell/ids-angular/icon-button';
+import { IdsTooltipDirective } from '@i-cell/ids-angular/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
@@ -19,6 +20,7 @@ import { TranslateModule } from '@ngx-translate/core';
     TryoutComponent,
     IdsIconButtonComponent,
     IdsIconComponent,
+    IdsTooltipDirective,
     TranslateModule,
     FormsModule,
     DemoAndCodeComponent,

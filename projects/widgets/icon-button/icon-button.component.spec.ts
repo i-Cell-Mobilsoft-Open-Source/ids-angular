@@ -3,11 +3,12 @@ import { IDS_ICON_BUTTON_PARENT } from './tokens/icon-button-parent';
 import { IdsIconButtonAppearance, IdsIconButtonAppearanceType } from './types/icon-button-appearance.type';
 import { IdsIconButtonVariant, IdsIconButtonVariantType } from './types/icon-button-variant.type';
 
-import { Component, signal, Type } from '@angular/core';
+import { Component, signal, Type, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, RouterLink } from '@angular/router';
 import { IdsSize, IdsSizeType } from '@i-cell/ids-angular/core';
 import { IdsIconComponent } from '@i-cell/ids-angular/icon';
+import { IdsTooltipDirective, IdsTooltipVariantType } from '@i-cell/ids-angular/tooltip';
 import { axe } from 'jest-axe';
 
 @Component({
@@ -138,6 +139,107 @@ class EmbeddedIconButtonHostComponent {}
 })
 class MinimalParentHostComponent {}
 
+@Component({
+  imports: [
+    IdsIconButtonComponent,
+    IdsIconComponent,
+    IdsTooltipDirective,
+  ],
+  template: `
+    <span id="external-label">External</span>
+    <button
+      idsIconButton
+      type="button"
+      [aria-label]="ariaLabel"
+      [aria-labelledby]="ariaLabelledby"
+      [idsTooltip]="tooltip"
+    >
+      <ids-icon fontIcon="search" />
+    </button>
+  `,
+})
+class AriaLabelHostComponent {
+  public ariaLabel: string | null = null;
+  public ariaLabelledby: string | null = null;
+  public tooltip = '';
+}
+
+@Component({
+  imports: [
+    IdsIconButtonComponent,
+    IdsIconComponent,
+    IdsTooltipDirective,
+  ],
+  template: `
+    <button idsIconButton type="button" [attr.aria-label]="attrLabel" [idsTooltip]="tooltip">
+      <ids-icon fontIcon="search" />
+    </button>
+  `,
+})
+class AttrAriaLabelHostComponent {
+  public attrLabel: string | null = 'Bound label';
+  public tooltip = '';
+}
+
+@Component({
+  imports: [
+    IdsIconButtonComponent,
+    IdsIconComponent,
+    IdsTooltipDirective,
+  ],
+  template: `
+    <button
+      idsIconButton
+      type="button"
+      idsTooltip="Delete"
+      [size]="size"
+      [variant]="variant"
+      [disabled]="disabled"
+      [idsTooltipSize]="tooltipSize"
+      [idsTooltipVariant]="tooltipVariant"
+      [idsTooltipDisabled]="tooltipDisabled"
+    >
+      <ids-icon fontIcon="search" />
+    </button>
+  `,
+})
+class TooltipInheritanceHostComponent {
+  public size: IdsSizeType = IdsSize.DENSE;
+  public variant: IdsIconButtonVariantType = IdsIconButtonVariant.PRIMARY;
+  public disabled = false;
+  public tooltipSize: IdsSizeType | undefined = undefined;
+  public tooltipVariant: IdsTooltipVariantType | undefined = undefined;
+  public tooltipDisabled: boolean | undefined = undefined;
+  public readonly tooltip = viewChild.required(IdsTooltipDirective);
+}
+
+@Component({
+  imports: [
+    IdsIconButtonComponent,
+    IdsIconComponent,
+    IdsTooltipDirective,
+  ],
+  providers: [
+    {
+      provide: IDS_ICON_BUTTON_PARENT,
+      useValue: {
+        embeddedIconButtonAppearance: parentAppearance,
+        embeddedIconButtonVariant: parentVariant,
+        embeddedIconButtonSize: parentSize,
+        disabled: parentDisabled,
+      },
+    },
+  ],
+  template: `
+    <button idsIconButton type="button" idsTooltip="Delete" size="compact" variant="primary">
+      <ids-icon fontIcon="search" />
+    </button>
+  `,
+})
+class EmbeddedTooltipHostComponent {
+  public readonly tooltip = viewChild.required(IdsTooltipDirective);
+}
+
 async function render(fixture: ComponentFixture<unknown>): Promise<void> {
   fixture.detectChanges();
   await fixture.whenStable();
@@ -167,6 +269,10 @@ beforeEach(async() => {
       RouterLinkHostComponent,
       EmbeddedIconButtonHostComponent,
       MinimalParentHostComponent,
+      AriaLabelHostComponent,
+      AttrAriaLabelHostComponent,
+      TooltipInheritanceHostComponent,
+      EmbeddedTooltipHostComponent,
     ],
     providers: [provideRouter([])],
   }).compileComponents();
@@ -462,5 +568,255 @@ describe('IdsIconButtonComponent accessibility', () => {
     const fixture = await create(EmbeddedIconButtonHostComponent);
 
     expect(await axe(fixture.nativeElement)).toHaveNoViolations();
+  });
+});
+
+describe('IdsIconButtonComponent accessible name', () => {
+  it('should render the aria-label input as attribute', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+    fixture.componentInstance.ariaLabel = 'Search';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Search');
+  });
+
+  it('should not render an aria-label without input and tooltip', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+
+    expect(buttonOf(fixture).hasAttribute('aria-label')).toBe(false);
+    expect(buttonOf(fixture).hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('should fall back to the tooltip message and follow its changes', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+    fixture.componentInstance.tooltip = 'Delete';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Delete');
+
+    fixture.componentInstance.tooltip = 'Remove';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Remove');
+
+    fixture.componentInstance.tooltip = '';
+    await render(fixture);
+
+    expect(buttonOf(fixture).hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('should prefer the explicit aria-label over the tooltip message', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+    fixture.componentInstance.tooltip = 'Delete';
+    fixture.componentInstance.ariaLabel = 'Delete item';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Delete item');
+
+    fixture.componentInstance.ariaLabel = null;
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Delete');
+  });
+
+  it('should render aria-labelledby and skip the tooltip fallback', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+    fixture.componentInstance.tooltip = 'Delete';
+    fixture.componentInstance.ariaLabelledby = 'external-label';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-labelledby')).toBe('external-label');
+    expect(buttonOf(fixture).hasAttribute('aria-label')).toBe(false);
+
+    fixture.componentInstance.ariaLabelledby = null;
+    await render(fixture);
+
+    expect(buttonOf(fixture).hasAttribute('aria-labelledby')).toBe(false);
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Delete');
+  });
+
+  it('should not override an aria-label set via attribute binding', async() => {
+    const fixture = await create(AttrAriaLabelHostComponent);
+    fixture.componentInstance.tooltip = 'Tooltip label';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Bound label');
+
+    fixture.componentInstance.attrLabel = 'Changed label';
+    await render(fixture);
+
+    expect(buttonOf(fixture).getAttribute('aria-label')).toBe('Changed label');
+  });
+
+  it('should have no axe violations when named only by its tooltip', async() => {
+    const fixture = await create(AriaLabelHostComponent);
+    fixture.componentInstance.tooltip = 'Delete';
+    await render(fixture);
+
+    expect(await axe(fixture.nativeElement)).toHaveNoViolations();
+  });
+});
+
+describe('IdsIconButtonComponent tooltip', () => {
+  function tooltipElement(): HTMLElement {
+    return document.querySelector<HTMLElement>('ids-tooltip')!;
+  }
+
+  it('should pass its size to the tooltip and follow its changes', async() => {
+    const fixture = await create(TooltipInheritanceHostComponent);
+    fixture.componentInstance.tooltip().show();
+    await render(fixture);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-dense')).toBe(true);
+
+    fixture.componentInstance.size = IdsSize.COMFORTABLE;
+    await render(fixture);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-comfortable')).toBe(true);
+    expect(tooltipElement().classList.contains('ids-tooltip-dense')).toBe(false);
+  });
+
+  it('should prefer the explicit tooltip size over its own size', async() => {
+    const fixture = await create(TooltipInheritanceHostComponent);
+    fixture.componentInstance.tooltipSize = IdsSize.SPACIOUS;
+    fixture.componentInstance.tooltip().show();
+    await render(fixture);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-spacious')).toBe(true);
+    expect(tooltipElement().classList.contains('ids-tooltip-dense')).toBe(false);
+
+    fixture.componentInstance.size = IdsSize.COMFORTABLE;
+    await render(fixture);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-spacious')).toBe(true);
+
+    fixture.componentInstance.tooltipSize = undefined;
+    await render(fixture);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-comfortable')).toBe(true);
+    expect(tooltipElement().classList.contains('ids-tooltip-spacious')).toBe(false);
+  });
+
+  it('should pass the size inherited from its parent to the tooltip', async() => {
+    const fixture = await create(EmbeddedTooltipHostComponent);
+    fixture.componentInstance.tooltip().show();
+    await render(fixture);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-spacious')).toBe(true);
+    expect(tooltipElement().classList.contains('ids-tooltip-compact')).toBe(false);
+  });
+
+  it('should pass the variant and disabled state inherited from its parent to the tooltip', async() => {
+    parentVariant.set(IdsIconButtonVariant.LIGHT);
+    const fixture = await create(EmbeddedTooltipHostComponent);
+    fixture.componentInstance.tooltip().show();
+    await render(fixture);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-light')).toBe(true);
+
+    parentDisabled.set(true);
+    await render(fixture);
+
+    expect(tooltipElement()).toBeNull();
+  });
+});
+
+describe('IdsIconButtonComponent tooltip variant', () => {
+  function tooltipElement(): HTMLElement {
+    return document.querySelector<HTMLElement>('ids-tooltip')!;
+  }
+
+  async function createShown(variant: IdsIconButtonVariantType): Promise<ComponentFixture<TooltipInheritanceHostComponent>> {
+    const fixture = TestBed.createComponent(TooltipInheritanceHostComponent);
+    fixture.componentInstance.variant = variant;
+    await render(fixture);
+    fixture.componentInstance.tooltip().show();
+    await render(fixture);
+    return fixture;
+  }
+
+  it('should use a light tooltip for a light icon button', async() => {
+    await createShown(IdsIconButtonVariant.LIGHT);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-light')).toBe(true);
+    expect(tooltipElement().classList.contains('ids-tooltip-dark')).toBe(false);
+  });
+
+  it.each([
+    IdsIconButtonVariant.PRIMARY,
+    IdsIconButtonVariant.SURFACE,
+    IdsIconButtonVariant.DARK,
+    IdsIconButtonVariant.ERROR,
+  ])('should use a dark tooltip for a %s icon button', async(variant) => {
+    await createShown(variant);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-dark')).toBe(true);
+  });
+
+  it('should follow the variant changes of the icon button', async() => {
+    const fixture = await createShown(IdsIconButtonVariant.PRIMARY);
+    fixture.componentInstance.variant = IdsIconButtonVariant.LIGHT;
+    await render(fixture);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-light')).toBe(true);
+  });
+
+  it('should prefer the explicit tooltip variant', async() => {
+    const fixture = await createShown(IdsIconButtonVariant.LIGHT);
+    fixture.componentInstance.tooltipVariant = 'dark';
+    await render(fixture);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-dark')).toBe(true);
+
+    fixture.componentInstance.variant = IdsIconButtonVariant.PRIMARY;
+    fixture.componentInstance.tooltipVariant = 'light';
+    await render(fixture);
+
+    expect(tooltipElement().classList.contains('ids-tooltip-light')).toBe(true);
+  });
+});
+
+describe('IdsIconButtonComponent tooltip disabled state', () => {
+  function tooltipElement(): HTMLElement | null {
+    return document.querySelector<HTMLElement>('ids-tooltip');
+  }
+
+  it('should not show the tooltip of a disabled icon button', async() => {
+    const fixture = TestBed.createComponent(TooltipInheritanceHostComponent);
+    fixture.componentInstance.disabled = true;
+    await render(fixture);
+    fixture.componentInstance.tooltip().show();
+    await render(fixture);
+
+    expect(tooltipElement()).toBeNull();
+  });
+
+  it('should hide the open tooltip when the icon button gets disabled', async() => {
+    const fixture = await create(TooltipInheritanceHostComponent);
+    fixture.componentInstance.tooltip().show();
+    await render(fixture);
+    expect(tooltipElement()).not.toBeNull();
+
+    fixture.componentInstance.disabled = true;
+    await render(fixture);
+
+    expect(tooltipElement()).toBeNull();
+  });
+
+  it('should prefer the explicit tooltip disabled state', async() => {
+    const fixture = TestBed.createComponent(TooltipInheritanceHostComponent);
+    fixture.componentInstance.disabled = true;
+    fixture.componentInstance.tooltipDisabled = false;
+    await render(fixture);
+    fixture.componentInstance.tooltip().show();
+    await render(fixture);
+
+    expect(tooltipElement()).not.toBeNull();
+
+    fixture.componentInstance.disabled = false;
+    fixture.componentInstance.tooltipDisabled = true;
+    await render(fixture);
+
+    expect(tooltipElement()).toBeNull();
   });
 });

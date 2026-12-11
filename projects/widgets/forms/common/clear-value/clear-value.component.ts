@@ -25,7 +25,6 @@ import { IdsTooltipDirective } from '@i-cell/ids-angular/tooltip';
       [ariaLabel]="label()"
       [disabled]="disabled()"
       [idsTooltip]="label()"
-      [idsTooltipDisabled]="!label()"
       [idsTooltipIgnoreClipped]="true"
       (click)="_handleClick($event)"
       (keydown.enter)="_handleKeydown($event)"

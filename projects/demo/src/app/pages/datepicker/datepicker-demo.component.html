@@ -26,7 +26,7 @@
               [readonly]="_datepickerDemoService.datepickerModel.readonly"
               [(ngModel)]="_datepickerDemoService.input"
             />
-            <ids-datepicker-trigger idsSuffix [size]="_datepickerDemoService.formFieldModel.size" [for]="datepicker1" />
+            <ids-datepicker-trigger idsFormFieldAction [size]="_datepickerDemoService.formFieldModel.size" [for]="datepicker1" />
             <ids-error-message>
               <ids-error-def code="idsDateFormat">{{
                 "FORM_FIELD.ERROR.DATE_FORMAT" | translate: { fieldName: templateDrivenFieldName }
@@ -61,7 +61,7 @@
               [readonly]="_datepickerDemoService.datepickerModel.readonly"
               [formControl]="_datepickerDemoService.control"
             />
-            <ids-datepicker-trigger idsSuffix [size]="_datepickerDemoService.formFieldModel.size" [for]="datepicker2">
+            <ids-datepicker-trigger idsFormFieldAction [size]="_datepickerDemoService.formFieldModel.size" [for]="datepicker2">
               <ids-icon slot="icon" aria-hidden="true" alt="" fontIcon="event" />
             </ids-datepicker-trigger>
             <ids-error-message>

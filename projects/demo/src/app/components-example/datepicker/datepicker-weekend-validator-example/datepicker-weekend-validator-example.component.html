@@ -4,7 +4,7 @@
   <ids-form-field>
     <ids-label>{{ "EXAMPLES.DATEPICKER.WEEKEND_VALIDATOR.CONTENT.LABEL" | translate }}</ids-label>
     <input #datepicker="idsDatepicker" idsInput idsDatepicker formControlName="date" />
-    <ids-datepicker-trigger idsSuffix [for]="datepicker" />
+    <ids-datepicker-trigger idsFormFieldAction [for]="datepicker" />
     <ids-hint-message>{{ "EXAMPLES.DATEPICKER.WEEKEND_VALIDATOR.CONTENT.HINT" | translate }}</ids-hint-message>
     <ids-error-message>
       <ids-error-def code="required">{{ "FORM_FIELD.ERROR.REQUIRED" | translate: { fieldName } }}</ids-error-def>

@@ -8,7 +8,7 @@ import {
   IdsInputDirective,
   IdsHintMessageComponent,
   IdsLabelDirective,
-  IdsSuffixDirective,
+  IdsFormFieldActionDirective,
 } from '@i-cell/ids-angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -24,7 +24,7 @@ import { TranslateModule } from '@ngx-translate/core';
     IdsHintMessageComponent,
     IdsInputDirective,
     IdsLabelDirective,
-    IdsSuffixDirective,
+    IdsFormFieldActionDirective,
     TranslateModule,
   ],
   templateUrl: './datepicker-min-max-example.component.html',

@@ -15,7 +15,7 @@ import {
   IdsFormFieldComponent,
   IdsInputDirective,
   IdsLabelDirective,
-  IdsSuffixDirective,
+  IdsFormFieldActionDirective,
   IdsErrorDefinitionDirective,
 } from '@i-cell/ids-angular/forms';
 import { IdsIconComponent } from '@i-cell/ids-angular/icon';
@@ -28,7 +28,7 @@ import { TranslateModule } from '@ngx-translate/core';
     IdsFormFieldComponent,
     IdsLabelDirective,
     IdsInputDirective,
-    IdsSuffixDirective,
+    IdsFormFieldActionDirective,
     IdsErrorMessageComponent,
     IdsErrorDefinitionDirective,
     FormsModule,

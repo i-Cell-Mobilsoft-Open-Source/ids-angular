@@ -15,6 +15,7 @@ export * from './components/form-field/types/form-field-variant.type';
 export * from './components/form-field/form-field-control';
 export * from './components/form-field/form-field-defaults';
 export * from './components/form-field/form-field.component';
+export * from './components/input/tokens/input-clear-handler';
 export * from './components/input/input-defaults';
 export * from './components/input/input.directive';
 export * from './components/message/error-message/error-definition.directive';

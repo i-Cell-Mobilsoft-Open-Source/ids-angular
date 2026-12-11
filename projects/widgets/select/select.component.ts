@@ -8,6 +8,7 @@ import { hasModifierKey } from '@angular/cdk/keycodes';
 import { CdkOverlayOrigin } from '@angular/cdk/overlay';
 import {
   AfterViewInit,
+  booleanAttribute,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -117,7 +118,7 @@ export class IdsSelectComponent
   public ariaLabel = input<string>('', { alias: 'aria-label' });
   public ariaLabelledby = input<string>('', { alias: 'aria-labelledby' });
   public ariaLabelClear = input<string>('');
-  public clearable = input<boolean>(this._defaultConfig.clearable);
+  public clearable = input<boolean>(this._defaultConfig.clearable, { transform: booleanAttribute });
   public valueCompareFn = input<(o1: unknown, o2: unknown) => boolean>((o1: unknown, o2: unknown) => o1 === o2);
   public sortCompareFn = input<(a: IdsOptionComponent, b: IdsOptionComponent, options: Readonly<IdsOptionComponent[]>) => number>();
   public tabIndex = input<number, unknown>(0, { transform: coerceNumberAttribute });

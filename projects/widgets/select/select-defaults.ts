@@ -18,7 +18,7 @@ export const IDS_SELECT_DEFAULT_CONFIG = new InjectionToken<IdsSelectDefaultConf
 
 export function IDS_SELECT_DEFAULT_CONFIG_FACTORY(): Required<IdsSelectDefaultConfig> {
   return {
-    clearable: false,
+    clearable: true,
     errorStateMatcher: ErrorStateMatcher,
     successStateMatcher: SuccessStateMatcher,
     typeaheadDebounceInterval: 200,

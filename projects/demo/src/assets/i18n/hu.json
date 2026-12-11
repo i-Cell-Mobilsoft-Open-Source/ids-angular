@@ -1728,6 +1728,13 @@
           "ERROR": "A hétfő és kedd nem elérhető.",
           "SUBMIT": "Küldés"
         }
+      },
+      "CLEARABLE": {
+        "TITLE": "Érték törlése",
+        "DESCRIPTION": "Az idsInput clearable beállításával a dátum egy kattintással törölhető a mezőből.",
+        "CONTENT": {
+          "CLEAR": "Törlés"
+        }
       }
     },
     "SEGMENTED_CONTROL": {

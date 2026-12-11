@@ -297,6 +297,12 @@ describe('IdsAutocompleteComponent opening and closing', () => {
     await render();
 
     expect(panel()).not.toBeNull();
+    expect(element.querySelector('ids-icon[fontIcon="chevron-down"]')).toBeNull();
+
+    element.querySelector<HTMLElement>('.ids-form-field__field-wrapper__container')!.click();
+    await render();
+
+    expect(panel()).not.toBeNull();
     expect(document.querySelector('.ids-autocomplete-overlay-panel.custom-panel')).not.toBeNull();
     expect(element.querySelector('ids-icon[fontIcon="chevron-up"]')).not.toBeNull();
   });
@@ -604,6 +610,33 @@ describe('IdsAutocompleteComponent selection', () => {
     await render();
 
     expect(host.control.value).toBeNull();
+  });
+
+  it('should mark the control touched when clearing only the typed text', async() => {
+    await typeText('app');
+    host.trigger().clear();
+    await render();
+
+    expect(input().value).toBe('');
+    expect(host.control.touched).toBe(true);
+  });
+
+  it('should not clear when readonly or disabled', async() => {
+    await setValue('apple');
+    await set({ readonly: true });
+    host.trigger().clear();
+    await render();
+
+    expect(host.control.value).toBe('apple');
+
+    await set({ readonly: false });
+    host.control.disable();
+    await render();
+    host.trigger().clear();
+    await render();
+
+    expect(host.control.value).toBe('apple');
+    expect(input().value).toBe('Apple');
   });
 });
 

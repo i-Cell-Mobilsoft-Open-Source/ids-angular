@@ -7,7 +7,7 @@ import {
 import { IdsTooltipDirective } from '@i-cell/ids-angular/tooltip';
 
 /**
- * Clear button used inside form field controls (select, autocomplete).
+ * Clear button used inside form field controls (select, autocomplete, and `idsInput` with `clearable`, e.g. the datepicker).
  */
 @Component({
   selector: 'ids-clear-value',

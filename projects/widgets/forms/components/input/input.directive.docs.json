@@ -1,8 +1,22 @@
 {
+  "ariaLabelClear": {
+    "description": {
+      "en": "Tooltip label and aria-label attribute for the clear button. If empty, a clear handler placed on the same input (e.g. idsDatepicker) can supply a default label.",
+      "hu": "A mező törlését végző gomb tooltip címkéje és aria-label attribútuma. Ha üres, az inputon lévő törlést kezelő direktíva (pl. idsDatepicker) adhat alapértelmezett címkét."
+    },
+    "type": "string"
+  },
   "canHandleSuccessState": {
     "description": {
       "en": "Whether the input can handle success state with a success state matcher.",
       "hu": "Engedélyezi a sikeres állapot jelzését a successStateMatcher alapján."
+    },
+    "type": "boolean"
+  },
+  "clearable": {
+    "description": {
+      "en": "Whether the input is clearable or not.",
+      "hu": "Engedélyezi a mező törlését."
     },
     "type": "boolean"
   },

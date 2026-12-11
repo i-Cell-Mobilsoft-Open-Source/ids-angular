@@ -1,4 +1,5 @@
 import { IdsCalendarPage } from '../calendar/calendar-page';
+import { IdsDatepickerView } from '../types/datepicker-view';
 
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
 import { addYears, clampDate, createNormalizedDate, isValidDate, positiveModulus } from '@i-cell/ids-angular/core';
@@ -23,6 +24,7 @@ const yearsPerRow = 4;
   },
 })
 export class IdsYearSelectorComponent extends IdsCalendarPage {
+  public override readonly pageView = IdsDatepickerView.YEAR;
   public yearsPerPage = input.required<number>();
 
   private _firstYearOnPage = computed(() => {
@@ -39,6 +41,8 @@ export class IdsYearSelectorComponent extends IdsCalendarPage {
 
     return years;
   });
+
+  protected _yearRows = computed(() => this._chunk(this._years(), yearsPerRow));
 
   public override headerLabel = computed<string>(() => `${this._years()[0]} - ${this._years().at(-1)}`);
 
@@ -89,7 +93,7 @@ export class IdsYearSelectorComponent extends IdsCalendarPage {
   }
 
   protected _isCurrentYear(year: number): boolean {
-    return year === new Date().getFullYear();
+    return year === this._today.getFullYear();
   }
 
   protected _isYearDisabled(year: number): boolean {

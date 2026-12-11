@@ -11,7 +11,7 @@ import { IdsErrorMessageComponent } from '../message/error-message/error-message
 import { IdsHintMessageComponent } from '../message/hint-message/hint-message.component';
 import { IdsSuccessMessageComponent } from '../message/success-message/success-message.component';
 
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, contentChild, contentChildren, ElementRef, inject, input, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, contentChild, contentChildren, ElementRef, inject, input, viewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Validators } from '@angular/forms';
 import { ComponentBaseWithDefaults, IDS_CONTROL_CONTAINER, IdsSizeType } from '@i-cell/ids-angular/core';
@@ -63,6 +63,7 @@ export class IdsFormFieldComponent extends ComponentBaseWithDefaults<IdsFormFiel
   public controlDir = computed(() => this._child().ngControl());
   public disabled = computed(() => Boolean(this._child().disabled()));
   public readonly = computed(() => Boolean(this._child().readonly()));
+  public readonly infixContainer = viewChild('infixContainer', { read: ViewContainerRef });
   private _hasErrorState = computed(() => Boolean(this._child().hasErrorState()));
   private _hasSuccessState = computed(() => Boolean(this._child().hasSuccessState()));
   protected _hostClasses = computed(() => this._getHostClasses([

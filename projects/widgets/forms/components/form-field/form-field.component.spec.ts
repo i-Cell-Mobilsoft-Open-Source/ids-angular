@@ -53,6 +53,7 @@ import { axe } from 'jest-axe';
       }
       <input
         idsInput
+        ariaLabelClear="Clear name"
         [formControl]="control"
         [required]="required"
         [readonly]="readonly"

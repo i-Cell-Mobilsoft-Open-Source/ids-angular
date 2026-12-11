@@ -6,6 +6,7 @@ import { InjectionToken } from '@angular/core';
 export interface IdsInputDefaultConfig {
   errorStateMatcher?: typeof AbstractErrorStateMatcher
   successStateMatcher?: typeof AbstractSuccessStateMatcher
+  clearable?: boolean
 }
 
 export const IDS_INPUT_DEFAULT_CONFIG = new InjectionToken<IdsInputDefaultConfig>(
@@ -20,5 +21,6 @@ export function IDS_INPUT_DEFAULT_CONFIG_FACTORY(): Required<IdsInputDefaultConf
   return {
     errorStateMatcher: ErrorStateMatcher,
     successStateMatcher: SuccessStateMatcher,
+    clearable: true,
   };
 }

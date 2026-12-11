@@ -1739,6 +1739,13 @@
           "ERROR": "Monday and Tuesday are not available.",
           "SUBMIT": "Submit"
         }
+      },
+      "CLEARABLE": {
+        "TITLE": "Clear value",
+        "DESCRIPTION": "With the clearable setting of idsInput, the date can be cleared from the field with a single click.",
+        "CONTENT": {
+          "CLEAR": "Clear"
+        }
       }
     },
     "SEGMENTED_CONTROL": {

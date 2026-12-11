@@ -16,6 +16,7 @@ export class IdsDatepickerIntl {
   public readonly changes: Subject<void> = new Subject<void>();
 
   public triggerButtonLabel = 'Open calendar';
+  public clearButtonLabel = 'Clear';
 
   public calendarLabel = 'Choose date';
 

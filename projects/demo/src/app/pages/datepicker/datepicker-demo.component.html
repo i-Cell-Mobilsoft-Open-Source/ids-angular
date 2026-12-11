@@ -19,9 +19,14 @@
               [allowAdjacentMonthSelection]="_datepickerDemoService.datepickerModel.allowAdjacentMonthSelection"
               [yearsPerPage]="_datepickerDemoService.datepickerModel.yearsPerPage"
               [appearance]="_datepickerDemoService.datepickerModel.appearance"
+              [clearable]="_datepickerDemoService.datepickerModel.clearable"
+              [ariaLabelClear]="_datepickerDemoService.datepickerModel.ariaLabelClear"
+              [disabled]="_datepickerDemoService.datepickerModel.disabled"
+              [required]="_datepickerDemoService.datepickerModel.required"
+              [readonly]="_datepickerDemoService.datepickerModel.readonly"
               [(ngModel)]="_datepickerDemoService.input"
             />
-            <ids-datepicker-trigger idsFormFieldAction [for]="datepicker1" />
+            <ids-datepicker-trigger idsFormFieldAction [size]="_datepickerDemoService.formFieldModel.size" [for]="datepicker1" />
             <ids-error-message>
               <ids-error-def code="idsDateFormat">{{
                 "FORM_FIELD.ERROR.DATE_FORMAT" | translate: { fieldName: templateDrivenFieldName }
@@ -31,6 +36,9 @@
               }}</ids-error-def>
               <ids-error-def code="idsDateMax">{{
                 "FORM_FIELD.ERROR.DATE_MAX" | translate: { fieldName: templateDrivenFieldName }
+              }}</ids-error-def>
+              <ids-error-def code="required">{{
+                "FORM_FIELD.ERROR.REQUIRED" | translate: { fieldName: templateDrivenFieldName }
               }}</ids-error-def>
             </ids-error-message>
           </ids-form-field>
@@ -47,9 +55,13 @@
               [maxDate]="_datepickerDemoService.datepickerModel.maxDate"
               [view]="_datepickerDemoService.datepickerModel.view"
               [allowAdjacentMonthSelection]="_datepickerDemoService.datepickerModel.allowAdjacentMonthSelection"
+              [clearable]="_datepickerDemoService.datepickerModel.clearable"
+              [ariaLabelClear]="_datepickerDemoService.datepickerModel.ariaLabelClear"
+              [required]="_datepickerDemoService.datepickerModel.required"
+              [readonly]="_datepickerDemoService.datepickerModel.readonly"
               [formControl]="_datepickerDemoService.control"
             />
-            <ids-datepicker-trigger idsFormFieldAction [for]="datepicker2">
+            <ids-datepicker-trigger idsFormFieldAction [size]="_datepickerDemoService.formFieldModel.size" [for]="datepicker2">
               <ids-icon slot="icon" aria-hidden="true" alt="" fontIcon="event" />
             </ids-datepicker-trigger>
             <ids-error-message>
@@ -61,6 +73,9 @@
               }}</ids-error-def>
               <ids-error-def code="idsDateMax">{{
                 "FORM_FIELD.ERROR.DATE_MAX" | translate: { fieldName: modelDrivenFieldName }
+              }}</ids-error-def>
+              <ids-error-def code="required">{{
+                "FORM_FIELD.ERROR.REQUIRED" | translate: { fieldName: modelDrivenFieldName }
               }}</ids-error-def>
             </ids-error-message>
           </ids-form-field>

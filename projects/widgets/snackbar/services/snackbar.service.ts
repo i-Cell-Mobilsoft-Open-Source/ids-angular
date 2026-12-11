@@ -8,6 +8,7 @@ import { IdsSnackbarVariant } from '../types/snackbar-variant.type';
 import { Overlay, OverlayConfig, OverlayRef, PositionStrategy } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { inject, Injector, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
@@ -32,7 +33,10 @@ export class IdsSnackbarService {
   public snackbars = this._snackbars.asReadonly();
 
   constructor() {
-    this._router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => this._clearSnackbarsOnNavigationEnd());
+    this._router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      takeUntilDestroyed(),
+    ).subscribe(() => this._clearSnackbarsOnNavigationEnd());
   }
 
   private _clearSnackbarsOnNavigationEnd(): void {

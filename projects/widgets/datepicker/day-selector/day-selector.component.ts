@@ -1,4 +1,5 @@
 import { IdsCalendarPage } from '../calendar/calendar-page';
+import { IdsDatepickerView } from '../types/datepicker-view';
 
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
 import { addDays, addMonths, addYears, clampDate, compareDates, endOfMonth, endOfWeek, equalDates, getDatesBetween, isValidDate, startOfMonth, startOfWeek } from '@i-cell/ids-angular/core';
@@ -24,9 +25,13 @@ const daysPerWeek = 7;
   },
 })
 export class IdsDaySelectorComponent extends IdsCalendarPage {
+  public override readonly pageView = IdsDatepickerView.DAY;
   public allowAdjacentMonthSelection = input.required<boolean>();
 
-  public override headerLabel = computed<string>(() => (this._intl.getDaySelectorHeaderLabel(this._currentMonth()) ?? ''));
+  public override headerLabel = computed<string>(() => {
+    this._intlChangeIndex();
+    return this._intl.getDaySelectorHeaderLabel(this._currentMonth()) ?? '';
+  });
 
   protected _currentMonth = computed<Date>(() => startOfMonth(this.focusedDate()));
   protected _previousMonth = computed<Date>(() => addMonths(this._currentMonth(), -1));
@@ -35,9 +40,15 @@ export class IdsDaySelectorComponent extends IdsCalendarPage {
   protected _gridStartDate = computed(() => startOfWeek(this._currentMonth(), firstDayOfWeekOffset));
   protected _gridEndDate = computed(() => endOfWeek(endOfMonth(this._currentMonth()), firstDayOfWeekOffset));
   protected _days = computed(() => getDatesBetween(this._gridStartDate(), this._gridEndDate()));
+  protected _weeks = computed(() => this._chunk(this._days(), daysPerWeek));
 
-  protected _weekdayLabels = computed<string[]>(() =>
-    this._days().slice(0, daysPerWeek).map((date: Date) => this._intl.getWeekdayHeaderLabel(date) ?? ''));
+  protected _weekdays = computed<{ label: string; ariaLabel: string }[]>(() => {
+    this._intlChangeIndex();
+    return this._days().slice(0, daysPerWeek).map((date: Date) => ({
+      label: this._intl.getWeekdayHeaderLabel(date) ?? '',
+      ariaLabel: this._intl.getWeekdayAriaLabel(date) ?? '',
+    }));
+  });
 
   private _isRangeEmpty = computed(() => {
     const min = this.min();

@@ -1,5 +1,6 @@
 import { IdsDatepickerTriggerComponent } from './datepicker-trigger.component';
 
+import { IdsDatepickerIntl } from '../datepicker-intl';
 import { IdsDatepickerDirective } from '../datepicker.directive';
 
 import { OverlayContainer } from '@angular/cdk/overlay';
@@ -34,31 +35,157 @@ class TestHostComponent {
   public readonly = signal(false);
 }
 
-describe('IdsDatepicker with clearable idsInput', () => {
-  let fixture: ComponentFixture<TestHostComponent>;
-  let host: TestHostComponent;
-  let input: HTMLInputElement;
+let fixture: ComponentFixture<TestHostComponent>;
+let host: TestHostComponent;
+let input: HTMLInputElement;
+let overlay: HTMLElement;
 
-  const clearButton = (): HTMLButtonElement | null => fixture.nativeElement.querySelector('ids-clear-value button');
+const triggerButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('ids-datepicker-trigger button');
+const clearButton = (): HTMLButtonElement | null => fixture.nativeElement.querySelector('ids-clear-value button');
 
-  function detect(): void {
-    fixture.detectChanges();
-  }
+function detect(): void {
+  fixture.detectChanges();
+}
 
-  function typeText(text: string): void {
-    input.value = text;
-    input.dispatchEvent(new Event('input'));
-    detect();
-  }
+async function render(): Promise<void> {
+  fixture.detectChanges();
+  await fixture.whenStable();
+}
 
-  beforeEach(async() => {
-    await TestBed.configureTestingModule({ imports: [TestHostComponent] }).compileComponents();
+function typeText(text: string): void {
+  input.value = text;
+  input.dispatchEvent(new Event('input'));
+  detect();
+}
 
-    fixture = TestBed.createComponent(TestHostComponent);
-    host = fixture.componentInstance;
-    detect();
-    input = fixture.nativeElement.querySelector('input');
+async function setup(): Promise<void> {
+  await TestBed.configureTestingModule({ imports: [TestHostComponent] }).compileComponents();
+
+  fixture = TestBed.createComponent(TestHostComponent);
+  host = fixture.componentInstance;
+  overlay = TestBed.inject(OverlayContainer).getContainerElement();
+  await render();
+  input = fixture.nativeElement.querySelector('input');
+}
+
+describe('IdsDatepickerTriggerComponent accessibility', () => {
+  beforeEach(setup);
+
+  it('should announce that it opens a dialog', () => {
+    expect(triggerButton().getAttribute('aria-haspopup')).toBe('dialog');
   });
+
+  it('should reflect the calendar open state in aria-expanded', async() => {
+    expect(triggerButton().getAttribute('aria-expanded')).toBe('false');
+
+    triggerButton().click();
+    await render();
+    expect(host.picker().opened()).toBe(true);
+    expect(triggerButton().getAttribute('aria-expanded')).toBe('true');
+
+    host.picker().close();
+    await render();
+    expect(triggerButton().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('should reset aria-expanded when the calendar closes after a selection', async() => {
+    triggerButton().click();
+    await render();
+
+    overlay.querySelector<HTMLButtonElement>('button[aria-label="20 October 2026"]')!.click();
+    await render();
+
+    expect(host.picker().opened()).toBe(false);
+    expect(triggerButton().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('should reset aria-expanded when the calendar is closed with Escape', async() => {
+    triggerButton().click();
+    await render();
+
+    overlay.querySelector('.ids-calendar-surface')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+    await render();
+
+    expect(host.picker().opened()).toBe(false);
+    expect(triggerButton().getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
+describe('IdsDatepickerTriggerComponent calendar dialog', () => {
+  beforeEach(setup);
+
+  afterEach(async() => {
+    host.picker().close();
+    await render();
+  });
+
+  function calendar(): HTMLElement {
+    return overlay.querySelector('ids-calendar')!;
+  }
+
+  async function openCalendar(): Promise<void> {
+    triggerButton().click();
+    await render();
+  }
+
+  it('should expose the calendar as a named modal dialog', async() => {
+    await openCalendar();
+
+    expect(calendar().getAttribute('role')).toBe('dialog');
+    expect(calendar().getAttribute('aria-modal')).toBe('true');
+    expect(calendar().getAttribute('aria-label')).toBe('Choose date');
+  });
+
+  it('should update the dialog name when the intl label changes', async() => {
+    await openCalendar();
+    const intl = TestBed.inject(IdsDatepickerIntl);
+
+    intl.calendarLabel = 'Pick a date';
+    intl.changes.next();
+    await render();
+
+    expect(calendar().getAttribute('aria-label')).toBe('Pick a date');
+  });
+
+  it('should place only one dialog in the overlay', async() => {
+    await openCalendar();
+
+    expect(overlay.querySelectorAll('[role="dialog"]').length).toBe(1);
+  });
+});
+
+describe('IdsDatepickerTriggerComponent readonly', () => {
+  beforeEach(async() => {
+    await setup();
+    host.readonly.set(true);
+    detect();
+  });
+
+  it('should disable the calendar button and not open the calendar', () => {
+    const calendarButton = triggerButton();
+    calendarButton.click();
+    detect();
+
+    expect(calendarButton.disabled).toBe(true);
+    expect(host.picker().opened()).toBe(false);
+    expect(overlay.querySelector('ids-calendar')).toBeNull();
+  });
+
+  it('should not open the calendar with Alt+ArrowDown', () => {
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown', altKey: true }));
+    detect();
+
+    expect(host.picker().opened()).toBe(false);
+  });
+
+  it('should hide the clear button', () => {
+    expect(clearButton()).toBeNull();
+  });
+});
+
+describe('IdsDatepickerTriggerComponent with clearable idsInput', () => {
+  beforeEach(setup);
 
   it('should not render the clear button when clearable is off', () => {
     host.clearable.set(false);
@@ -93,13 +220,6 @@ describe('IdsDatepicker with clearable idsInput', () => {
     expect(clearButton()).not.toBeNull();
   });
 
-  it('should hide the clear button when readonly', () => {
-    host.readonly.set(true);
-    detect();
-
-    expect(clearButton()).toBeNull();
-  });
-
   it('should disable the clear button when the datepicker is disabled', () => {
     host.control.disable();
     detect();
@@ -119,7 +239,7 @@ describe('IdsDatepicker with clearable idsInput', () => {
     expect(touchedSpy).toHaveBeenCalled();
     expect(document.activeElement).toBe(input);
     expect(host.picker().opened()).toBe(false);
-    expect(TestBed.inject(OverlayContainer).getContainerElement().querySelector('ids-calendar')).toBeNull();
+    expect(overlay.querySelector('ids-calendar')).toBeNull();
   });
 
   it('should clear an invalid typed value and remove the format error', () => {
@@ -161,47 +281,5 @@ describe('IdsDatepicker with clearable idsInput', () => {
     const results = await axe(fixture.nativeElement);
 
     expect(results).toHaveNoViolations();
-  });
-});
-
-describe('IdsDatepickerTriggerComponent readonly', () => {
-  let fixture: ComponentFixture<TestHostComponent>;
-  let host: TestHostComponent;
-  let input: HTMLInputElement;
-
-  function detect(): void {
-    fixture.detectChanges();
-  }
-
-  beforeEach(async() => {
-    await TestBed.configureTestingModule({ imports: [TestHostComponent] }).compileComponents();
-
-    fixture = TestBed.createComponent(TestHostComponent);
-    host = fixture.componentInstance;
-    detect();
-    input = fixture.nativeElement.querySelector('input');
-  });
-
-  it('should disable the calendar button and not open the calendar when readonly', () => {
-    host.readonly.set(true);
-    detect();
-
-    const calendarButton: HTMLButtonElement = fixture.nativeElement.querySelector('ids-datepicker-trigger button[aria-haspopup]');
-    calendarButton.click();
-    detect();
-
-    expect(calendarButton.disabled).toBe(true);
-    expect(host.picker().opened()).toBe(false);
-    expect(TestBed.inject(OverlayContainer).getContainerElement().querySelector('ids-calendar')).toBeNull();
-  });
-
-  it('should not open the calendar with Alt+ArrowDown when readonly', () => {
-    host.readonly.set(true);
-    detect();
-
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown', altKey: true }));
-    detect();
-
-    expect(host.picker().opened()).toBe(false);
   });
 });

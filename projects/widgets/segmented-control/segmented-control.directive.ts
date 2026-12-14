@@ -108,6 +108,8 @@ export class IdsSegmentedControlDirective
         items[index].onClick();
         break;
       }
+      // Unreachable: every key in navigationKeys has its own case above.
+      /* istanbul ignore next */
       default:
         return;
     }

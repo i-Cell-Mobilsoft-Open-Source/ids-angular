@@ -3,6 +3,7 @@ import {
   FormFieldInputControls,
   FormFieldInputHelperControls,
   getFormFieldInputControlConfig,
+  getInputClearControlConfig,
   InputInputControls,
 } from './form-field-demo-shared';
 
@@ -140,6 +141,7 @@ export class FormFieldDemoService {
       default: '',
       control: DemoControl.TEXT,
     },
+    ...getInputClearControlConfig(this._widgetDocs),
   };
 
   public readonly inputPropControlConfig: DemoControlConfig<unknown> = {

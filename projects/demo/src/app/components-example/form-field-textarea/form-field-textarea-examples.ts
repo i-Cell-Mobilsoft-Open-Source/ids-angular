@@ -1,3 +1,4 @@
+import { FormFieldTextareaClearableExampleComponent } from './form-field-textarea-clearable-example/form-field-textarea-clearable-example.component';
 import { FormFieldTextareaFormControlExampleComponent } from './form-field-textarea-form-control-example/form-field-textarea-form-control-example.component';
 import { FormFieldTextareaSizeExampleComponent } from './form-field-textarea-size-example/form-field-textarea-size-example.component';
 import { FormFieldTextareaValidationExampleComponent } from './form-field-textarea-validation-example/form-field-textarea-validation-example.component';
@@ -53,6 +54,18 @@ export const FORM_FIELD_TEXTAREA_EXAMPLES: IdsExampleDef[] = [
       {
         HTMLpath: `${examplesFolder}/form-field-textarea-validation-example/form-field-textarea-validation-example.component.html`,
         TSpath: `${examplesFolder}/form-field-textarea-validation-example/form-field-textarea-validation-example.component.ts`,
+      },
+    ],
+  },
+  {
+    id: 'form-field-textarea-clearable',
+    title: 'EXAMPLES.FORM_FIELD_TEXTAREA.CLEARABLE.TITLE',
+    description: 'EXAMPLES.FORM_FIELD_TEXTAREA.CLEARABLE.DESCRIPTION',
+    component: FormFieldTextareaClearableExampleComponent,
+    files: [
+      {
+        HTMLpath: `${examplesFolder}/form-field-textarea-clearable-example/form-field-textarea-clearable-example.component.html`,
+        TSpath: `${examplesFolder}/form-field-textarea-clearable-example/form-field-textarea-clearable-example.component.ts`,
       },
     ],
   },

@@ -307,7 +307,7 @@
       },
       "CLEARABLE": {
         "TITLE": "Clear value(s)",
-        "DESCRIPTION": "With the clearable setting, the selected value can be removed from the trigger with a single click.",
+        "DESCRIPTION": "The clear button is always available, so the selected value(s) can be cleared from the field with a single click. The button's label can be set with ariaLabelClear.",
         "CONTENT": {
           "CLEAR": "Clear"
         }
@@ -412,7 +412,7 @@
       },
       "CLEARABLE": {
         "TITLE": "Clear value(s)",
-        "DESCRIPTION": "With the clearable setting, the selected value can be cleared from the trigger with a single click.",
+        "DESCRIPTION": "With the clearable setting, the selected value(s) can be cleared from the field with a single click. The button's label can be set with ariaLabelClear. The clearable default can be changed globally via IDS_SELECT_DEFAULT_CONFIG.",
         "CONTENT": {
           "CLEAR": "Clear"
         }
@@ -867,6 +867,15 @@
           "TOGGLE_REQUIRED": "Toggle required",
           "SUBMIT": "Submit"
         }
+      },
+      "CLEARABLE": {
+        "TITLE": "Clear value",
+        "DESCRIPTION": "With the clearable setting, the value can be cleared from the field with a single click. The button's label can be set with ariaLabelClear. The clearable default can be changed globally via IDS_INPUT_DEFAULT_CONFIG.",
+        "CONTENT": {
+          "CLEAR": "Clear",
+          "LABEL_CLEARABLE": "Clearable",
+          "LABEL_NOT_CLEARABLE": "Not clearable"
+        }
       }
     },
     "FORM_FIELD_TEXTAREA": {
@@ -911,6 +920,15 @@
           "PLACEHOLDER_COMPACT": "Compact",
           "PLACEHOLDER_COMFORTABLE": "Comfortable",
           "PLACEHOLDER_SPACIOUS": "Spacious"
+        }
+      },
+      "CLEARABLE": {
+        "TITLE": "Clear value",
+        "DESCRIPTION": "With the clearable setting, the value can be cleared from the field with a single click. The button's label can be set with ariaLabelClear. The clearable default can be changed globally via IDS_INPUT_DEFAULT_CONFIG.",
+        "CONTENT": {
+          "CLEAR": "Clear",
+          "LABEL_CLEARABLE": "Clearable",
+          "LABEL_NOT_CLEARABLE": "Not clearable"
         }
       }
     },
@@ -1742,9 +1760,11 @@
       },
       "CLEARABLE": {
         "TITLE": "Clear value",
-        "DESCRIPTION": "With the clearable setting of idsInput, the date can be cleared from the field with a single click.",
+        "DESCRIPTION": "With the clearable setting of idsInput, the date can be cleared from the field with a single click. The button's label can be set with ariaLabelClear; if it is empty, the label comes from IdsDatepickerIntl. The clearable default can be changed globally via IDS_INPUT_DEFAULT_CONFIG.",
         "CONTENT": {
-          "CLEAR": "Clear"
+          "CLEAR": "Clear",
+          "LABEL_NG_MODEL": "Date (template driven)",
+          "LABEL_FORM_CONTROL": "Date (model driven)"
         }
       }
     },

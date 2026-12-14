@@ -1,5 +1,6 @@
 import { IDS_INPUT_DEFAULT_CONFIG } from './input-defaults';
 import { IdsInputDirective } from './input.directive';
+import { IdsInputClearHandler } from './tokens/input-clear-handler';
 import { IdsInputType } from './types/input.type';
 
 import { AbstractErrorStateMatcher, ErrorStateMatcher } from '../../common/error/error-state';
@@ -11,7 +12,7 @@ import { IdsErrorMessageComponent } from '../message/error-message/error-message
 import { IdsHintMessageComponent } from '../message/hint-message/hint-message.component';
 import { IdsSuccessMessageComponent } from '../message/success-message/success-message.component';
 
-import { Component, Injectable, Provider, signal, viewChild } from '@angular/core';
+import { Component, Directive, Injectable, Provider, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, StatusChangeEvent, Validators } from '@angular/forms';
 import { axe } from 'jest-axe';
@@ -490,5 +491,291 @@ describe('IdsInputDirective clearable', () => {
     fixture.detectChanges();
 
     expect(clearButton()!.disabled).toBe(true);
+  });
+});
+
+const INITIAL_AGE = 42;
+
+@Directive({
+  selector: 'input[appFakeClearHandler]',
+  providers: [
+    {
+      provide: IdsInputClearHandler,
+      useExisting: FakeClearHandlerDirective,
+    },
+  ],
+})
+class FakeClearHandlerDirective implements IdsInputClearHandler {
+  public readonly hasInputValue = signal(true);
+  public readonly clearButtonLabel = 'Handler label';
+  public clear = jest.fn();
+}
+
+@Component({
+  imports: [
+    IdsFormFieldComponent,
+    IdsInputDirective,
+    FormsModule,
+    ReactiveFormsModule,
+    FakeClearHandlerDirective,
+  ],
+  template: `
+    <input idsInput aria-label="No field" ariaLabelClear="Clear" [formControl]="noFieldControl" />
+
+    <ids-form-field class="default-config-field">
+      <input idsInput aria-label="Default config" ariaLabelClear="Clear" [formControl]="defaultConfigControl" />
+    </ids-form-field>
+
+    <ids-form-field class="ng-model-field">
+      <input idsInput aria-label="Name" name="name" ariaLabelClear="Clear" [(ngModel)]="name" />
+    </ids-form-field>
+
+    <ids-form-field class="number-field">
+      <input idsInput type="number" aria-label="Age" ariaLabelClear="Clear" [formControl]="numberControl" />
+    </ids-form-field>
+
+    <ids-form-field class="textarea-field">
+      <textarea idsInput aria-label="Comment" ariaLabelClear="Clear" [formControl]="textareaControl"></textarea>
+    </ids-form-field>
+
+    <ids-form-field class="handler-field">
+      <input
+        #handlerInput="idsInput"
+        idsInput
+        appFakeClearHandler
+        aria-label="Date"
+        [ariaLabelClear]="handlerAriaLabelClear()"
+        [formControl]="handlerControl"
+      />
+    </ids-form-field>
+
+    <ids-form-field class="swap-field">
+      @if (showFirst()) {
+        <input idsInput class="first" aria-label="First" ariaLabelClear="Clear" [formControl]="firstControl" />
+      } @else {
+        <input idsInput class="second" aria-label="Second" ariaLabelClear="Clear" [formControl]="secondControl" />
+      }
+    </ids-form-field>
+  `,
+})
+class ClearableScenariosHostComponent {
+  public handlerInput = viewChild.required<IdsInputDirective>('handlerInput');
+  public handler = viewChild.required(FakeClearHandlerDirective);
+
+  public noFieldControl = new FormControl<string | null>('value');
+  public defaultConfigControl = new FormControl<string | null>('value');
+  public name = 'John';
+  public numberControl = new FormControl<number | null>(INITIAL_AGE);
+  public textareaControl = new FormControl<string | null>('Some comment');
+  public handlerControl = new FormControl<string | null>(null);
+  public handlerAriaLabelClear = signal('');
+  public showFirst = signal(true);
+  public firstControl = new FormControl<string | null>('first');
+  public secondControl = new FormControl<string | null>('second');
+}
+
+let scenarioFixture: ComponentFixture<ClearableScenariosHostComponent>;
+let scenarioHost: ClearableScenariosHostComponent;
+
+const field = (name: string): HTMLElement => scenarioFixture.nativeElement.querySelector(`.${name}-field`);
+const clearButtonIn = (name: string): HTMLButtonElement | null => field(name).querySelector('ids-clear-value button');
+const controlIn = <T extends HTMLElement = HTMLInputElement>(name: string): T => field(name).querySelector('input, textarea') as T;
+
+async function createScenarios(providers: Provider[] = []): Promise<void> {
+  TestBed.resetTestingModule();
+  await TestBed.configureTestingModule({ providers }).compileComponents();
+  scenarioFixture = TestBed.createComponent(ClearableScenariosHostComponent);
+  scenarioHost = scenarioFixture.componentInstance;
+  await renderFixture(scenarioFixture);
+}
+
+async function clickClear(name: string): Promise<void> {
+  clearButtonIn(name)!.click();
+  await renderFixture(scenarioFixture);
+}
+
+describe('IdsInputDirective clearable scenarios', () => {
+  describe('with the default config', () => {
+    beforeEach(async() => {
+      await createScenarios();
+    });
+
+    it('should not render a clear button and not throw outside of a form field', () => {
+      const input = scenarioFixture.nativeElement.querySelector('input[aria-label="No field"]') as HTMLInputElement;
+
+      expect(input.nextElementSibling?.matches('ids-clear-value') ?? false).toBe(false);
+      expect(input.parentElement?.querySelector(':scope > ids-clear-value')).toBeNull();
+    });
+
+    it('should clear an ngModel bound input', async() => {
+      await clickClear('ng-model');
+
+      expect(controlIn('ng-model').value).toBe('');
+      expect(scenarioHost.name).toBe('');
+      expect(clearButtonIn('ng-model')).toBeNull();
+    });
+
+    it('should set a number input\'s control value to null', async() => {
+      await clickClear('number');
+
+      expect(controlIn('number').value).toBe('');
+      expect(scenarioHost.numberControl.value).toBeNull();
+      expect(scenarioHost.numberControl.touched).toBe(true);
+    });
+
+    it('should clear a textarea and render the button right after it', async() => {
+      const textarea = controlIn<HTMLTextAreaElement>('textarea');
+      expect(textarea.nextElementSibling?.matches('ids-clear-value')).toBe(true);
+
+      await clickClear('textarea');
+
+      expect(textarea.value).toBe('');
+      expect(scenarioHost.textareaControl.value).toBe('');
+      expect(document.activeElement).toBe(textarea);
+    });
+
+    it('should delegate value detection, clearing and the fallback label to an IdsInputClearHandler', async() => {
+      // the control is empty, but the handler reports text in the input (e.g. an unparsable date)
+      expect(clearButtonIn('handler')).not.toBeNull();
+      expect(clearButtonIn('handler')!.getAttribute('aria-label')).toBe('Handler label');
+
+      await clickClear('handler');
+
+      expect(scenarioHost.handler().clear).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(controlIn('handler'));
+
+      scenarioHost.handler().hasInputValue.set(false);
+      await renderFixture(scenarioFixture);
+      expect(clearButtonIn('handler')).toBeNull();
+    });
+
+    it('should prefer ariaLabelClear over the clear handler\'s label', async() => {
+      scenarioHost.handlerAriaLabelClear.set('Clear date');
+      await renderFixture(scenarioFixture);
+
+      expect(clearButtonIn('handler')!.getAttribute('aria-label')).toBe('Clear date');
+    });
+
+    it('should ignore clear() while disabled or readonly', async() => {
+      const directive = scenarioHost.handlerInput();
+      const handler = scenarioHost.handler();
+
+      scenarioHost.handlerControl.disable();
+      await renderFixture(scenarioFixture);
+      directive.clear();
+      expect(handler.clear).not.toHaveBeenCalled();
+
+      scenarioHost.handlerControl.enable();
+      await renderFixture(scenarioFixture);
+      directive.clear();
+      expect(handler.clear).toHaveBeenCalledTimes(1);
+    });
+
+    it('should remove its clear button when the input is destroyed', async() => {
+      expect(field('swap').querySelectorAll('ids-clear-value').length).toBe(1);
+
+      scenarioHost.showFirst.set(false);
+      await renderFixture(scenarioFixture);
+
+      const clearValues = field('swap').querySelectorAll('ids-clear-value');
+      expect(clearValues.length).toBe(1);
+      expect(field('swap').querySelector('input.first')).toBeNull();
+      expect(field('swap').querySelector('input.second')!.nextElementSibling).toBe(clearValues[0]);
+    });
+
+    it('should have no axe violations while the clear button is shown', async() => {
+      expect(clearButtonIn('textarea')).not.toBeNull();
+      expect(await axe(field('textarea'))).toHaveNoViolations();
+    });
+  });
+});
+
+describe('IdsInputDirective clearable default config', () => {
+  describe('with clearable turned off in IDS_INPUT_DEFAULT_CONFIG', () => {
+    beforeEach(async() => {
+      await createScenarios([
+        {
+          provide: IDS_INPUT_DEFAULT_CONFIG,
+          useValue: { clearable: false },
+        },
+      ]);
+    });
+
+    it('should not render a clear button', () => {
+      expect(clearButtonIn('default-config')).toBeNull();
+      expect(clearButtonIn('textarea')).toBeNull();
+    });
+  });
+});
+
+const SCROLLBAR_WIDTH_VAR = '--ids-textarea-scrollbar-width';
+const TEXTAREA_OFFSET_WIDTH = 300;
+const TEXTAREA_CLIENT_WIDTH = 285;
+
+class ResizeObserverMock {
+  public static instances: ResizeObserverMock[] = [];
+  public readonly observed: Element[] = [];
+  public readonly disconnect = jest.fn();
+
+  constructor(private readonly _callback: ResizeObserverCallback) {
+    ResizeObserverMock.instances.push(this);
+  }
+
+  public observe(element: Element): void {
+    this.observed.push(element);
+  }
+
+  public unobserve(): void {
+    // not used by the directive
+  }
+
+  public trigger(): void {
+    this._callback([], this as unknown as ResizeObserver);
+  }
+}
+
+describe('IdsInputDirective textarea scrollbar width', () => {
+  const originalResizeObserver = globalThis.ResizeObserver;
+
+  const textareaObserver = (): ResizeObserverMock | undefined =>
+    ResizeObserverMock.instances.find((observer) => observer.observed.includes(controlIn('textarea')));
+
+  beforeEach(async() => {
+    ResizeObserverMock.instances = [];
+    globalThis.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
+    await createScenarios();
+  });
+
+  afterEach(() => {
+    globalThis.ResizeObserver = originalResizeObserver;
+  });
+
+  it('should observe only the clearable textarea, not the inputs', () => {
+    const observedElements = ResizeObserverMock.instances.flatMap((observer) => observer.observed);
+
+    expect(observedElements).toEqual([controlIn('textarea')]);
+  });
+
+  it('should expose the textarea scrollbar width on the infix', () => {
+    const textarea = controlIn<HTMLTextAreaElement>('textarea');
+    Object.defineProperty(textarea, 'offsetWidth', { configurable: true, value: TEXTAREA_OFFSET_WIDTH });
+    Object.defineProperty(textarea, 'clientWidth', { configurable: true, value: TEXTAREA_CLIENT_WIDTH });
+
+    textareaObserver()!.trigger();
+
+    expect(textarea.parentElement!.style.getPropertyValue(SCROLLBAR_WIDTH_VAR)).toBe(`${TEXTAREA_OFFSET_WIDTH - TEXTAREA_CLIENT_WIDTH}px`);
+  });
+
+  it('should stop observing and remove the variable when the clear button is removed', async() => {
+    const textarea = controlIn<HTMLTextAreaElement>('textarea');
+    const observer = textareaObserver()!;
+    observer.trigger();
+    expect(textarea.parentElement!.style.getPropertyValue(SCROLLBAR_WIDTH_VAR)).not.toBe('');
+
+    await clickClear('textarea');
+
+    expect(clearButtonIn('textarea')).toBeNull();
+    expect(observer.disconnect).toHaveBeenCalled();
+    expect(textarea.parentElement!.style.getPropertyValue(SCROLLBAR_WIDTH_VAR)).toBe('');
   });
 });

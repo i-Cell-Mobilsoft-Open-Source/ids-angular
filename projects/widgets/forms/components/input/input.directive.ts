@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlEvent, StatusChangeEvent, ValueChangeEvent } from '@angular/forms';
 
 const defaultConfig = IDS_INPUT_DEFAULT_CONFIG_FACTORY();
+const IDS_TEXTAREA_SCROLLBAR_WIDTH = '--ids-textarea-scrollbar-width';
 
 const IDS_INPUT_INVALID_TYPES: IdsInputType[] = [
   'button',
@@ -63,6 +64,7 @@ export class IdsInputDirective extends IdsFormFieldControl<IdsInputDefaultConfig
   private readonly _clearHandler = inject(IdsInputClearHandler, { self: true, optional: true });
   private readonly _formField = inject(IdsFormFieldComponent, { optional: true });
   private _clearButtonRef: ComponentRef<IdsClearValueComponent> | null = null;
+  private _scrollbarObserver: ResizeObserver | null = null;
 
   private _focused = false;
   private _hasInputValue = signal(false);
@@ -100,6 +102,7 @@ export class IdsInputDirective extends IdsFormFieldControl<IdsInputDefaultConfig
       if (show && !this._clearButtonRef) {
         this._clearButtonRef = container.createComponent(IdsClearValueComponent);
         this._clearButtonRef.instance.clear.subscribe(() => this.clear());
+        this._observeScrollbar();
       } else if (!show && this._clearButtonRef) {
         this._destroyClearButton();
       }
@@ -152,8 +155,33 @@ export class IdsInputDirective extends IdsFormFieldControl<IdsInputDefaultConfig
   }
 
   private _destroyClearButton(): void {
+    this._unobserveScrollbar();
     this._clearButtonRef?.destroy();
     this._clearButtonRef = null;
+  }
+
+  // Textarea only! The calculated width is exposed as a CSS variable on the infix.
+  private _observeScrollbar(): void {
+    const element = this._elementRef.nativeElement;
+    const infix = element.parentElement;
+    if (!(element instanceof HTMLTextAreaElement) || !infix || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    this._scrollbarObserver = new ResizeObserver(() => {
+      const scrollbarWidth = element.offsetWidth - element.clientWidth;
+      infix.style.setProperty(IDS_TEXTAREA_SCROLLBAR_WIDTH, `${scrollbarWidth}px`);
+    });
+    this._scrollbarObserver.observe(element);
+  }
+
+  private _unobserveScrollbar(): void {
+    if (!this._scrollbarObserver) {
+      return;
+    }
+    this._scrollbarObserver.disconnect();
+    this._scrollbarObserver = null;
+    this._elementRef.nativeElement.parentElement?.style.removeProperty(IDS_TEXTAREA_SCROLLBAR_WIDTH);
   }
 
   protected _checkInputValue(): void {

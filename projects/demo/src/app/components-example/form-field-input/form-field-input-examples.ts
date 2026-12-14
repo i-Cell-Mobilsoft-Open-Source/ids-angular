@@ -1,4 +1,5 @@
 import { FormFieldInputAdornmentsExampleComponent } from './form-field-input-adornments-example/form-field-input-adornments-example.component';
+import { FormFieldInputClearableExampleComponent } from './form-field-input-clearable-example/form-field-input-clearable-example.component';
 import { FormFieldInputFormControlExampleComponent } from './form-field-input-form-control-example/form-field-input-form-control-example.component';
 import { FormFieldInputNgModelExampleComponent } from './form-field-input-ng-model-example/form-field-input-ng-model-example.component';
 import { FormFieldInputSizeExampleComponent } from './form-field-input-size-example/form-field-input-size-example.component';
@@ -66,6 +67,18 @@ export const FORM_FIELD_INPUT_EXAMPLES: IdsExampleDef[] = [
       {
         HTMLpath: `${examplesFolder}/form-field-input-form-control-example/form-field-input-form-control-example.component.html`,
         TSpath: `${examplesFolder}/form-field-input-form-control-example/form-field-input-form-control-example.component.ts`,
+      },
+    ],
+  },
+  {
+    id: 'form-field-input-clearable',
+    title: 'EXAMPLES.FORM_FIELD_INPUT.CLEARABLE.TITLE',
+    description: 'EXAMPLES.FORM_FIELD_INPUT.CLEARABLE.DESCRIPTION',
+    component: FormFieldInputClearableExampleComponent,
+    files: [
+      {
+        HTMLpath: `${examplesFolder}/form-field-input-clearable-example/form-field-input-clearable-example.component.html`,
+        TSpath: `${examplesFolder}/form-field-input-clearable-example/form-field-input-clearable-example.component.ts`,
       },
     ],
   },

@@ -1,4 +1,5 @@
 import { WidgetDocsService } from '../../services/widget-docs.service';
+import { getAriaLabelClearControl } from '../form-field/form-field-demo-shared';
 
 import { inject, Injectable, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -135,17 +136,7 @@ export class AutocompleteDemoService {
         }
       },
     },
-    ariaLabelClear: {
-      description: this._widgetDocs.getDescription(
-        AUTOCOMPLETE_DOCS_PATH,
-        'ariaLabelClear',
-        'aria-label for the autocomplete\'s clear button.',
-      ),
-      type: 'string',
-      default: '',
-      demoDefault: 'clear',
-      control: DemoControl.TEXT,
-    },
+    ariaLabelClear: getAriaLabelClearControl(this._widgetDocs, AUTOCOMPLETE_DOCS_PATH),
     spinnerVariant: {
       description: this._widgetDocs.getDescription(
         AUTOCOMPLETE_DOCS_PATH,
@@ -270,15 +261,6 @@ export class AutocompleteDemoService {
       ),
       type: 'boolean',
       default: false,
-    },
-    appearance: {
-      description: this._widgetDocs.getDescription(
-        AUTOCOMPLETE_DOCS_PATH,
-        'appearance',
-        'Appearance of the clear button.',
-      ),
-      type: 'IdsIconButtonAppearanceType',
-      default: 'standard',
     },
     sortCompareFn: {
       description: this._widgetDocs.getDescription(

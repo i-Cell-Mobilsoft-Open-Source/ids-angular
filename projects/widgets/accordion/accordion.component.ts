@@ -60,13 +60,17 @@ export class IdsAccordionComponent extends ComponentBaseWithDefaults<IdsAccordio
     this.disabled() ? 'disabled' : null,
   ]));
 
-  public openAll(): void {
+  public openAll(event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
     if (!this.disabled()) {
       this._cdkAccordion.openAll();
     }
   }
 
-  public closeAll(): void {
+  public closeAll(event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
     if (!this.disabled()) {
       this._cdkAccordion.closeAll();
     }

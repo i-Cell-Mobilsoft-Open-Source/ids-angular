@@ -18,9 +18,6 @@ const defaultConfig = IDS_PAGINATOR_DEFAULT_CONFIG_FACTORY();
   templateUrl: './paginator.component.html',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(keydown)': '_handleKeyDown($event)',
-  },
 })
 export class IdsPaginatorComponent extends ComponentBaseWithDefaults<IdsPaginatorDefaultConfig> {
   protected override get _hostName(): string {
@@ -111,41 +108,6 @@ export class IdsPaginatorComponent extends ComponentBaseWithDefaults<IdsPaginato
   });
 
   public pageChanged = output<IdsPaginatorPageChangeEvent>();
-
-  protected _handleKeyDown(event: KeyboardEvent): void {
-    event.stopPropagation();
-    // eslint-disable-next-line @stylistic/js/array-bracket-newline, @stylistic/js/array-element-newline
-    const navigationKeys = ['ArrowLeft', 'ArrowRight', 'PageDown', 'PageUp', 'Home', 'End'];
-
-    switch (event.key) {
-      case 'ArrowLeft':
-      case 'PageDown':
-        event.preventDefault();
-        this.stepPreviousPage();
-        break;
-      case 'ArrowRight':
-      case 'PageUp':
-        event.preventDefault();
-        this.stepNextPage();
-        break;
-      case 'Home':
-        event.preventDefault();
-        this.stepFirstPage();
-        break;
-      case 'End':
-        event.preventDefault();
-        this.stepLastPage();
-        break;
-      default:
-        break;
-    }
-
-    if (event.key !== 'Tab' && navigationKeys.includes(event.key)) {
-      const pageButtonId = `${this._pageButtonIdPrefix()}${this._pageIndex() + 1}`; // after navigation pageIndex is new value now
-      const button = this._hostElementRef.nativeElement.querySelector(`button#${pageButtonId}`);
-      button?.focus();
-    }
-  }
 
   constructor() {
     super();

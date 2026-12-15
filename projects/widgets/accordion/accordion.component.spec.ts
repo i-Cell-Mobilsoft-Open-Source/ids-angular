@@ -62,6 +62,10 @@ function press(target: HTMLElement, key: string): KeyboardEvent {
   return event;
 }
 
+function apiEvent(): Event {
+  return new Event('click', { bubbles: true, cancelable: true });
+}
+
 function expandedStates(): boolean[] {
   return host.items().map((item) => item.isExpanded);
 }
@@ -154,27 +158,6 @@ describe('IdsAccordionComponent opening and closing', () => {
     ]);
   });
 
-  it('should open and close all items through the public API', async() => {
-    host.multi = true;
-    await render();
-
-    host.accordion().openAll();
-    await render();
-    expect(expandedStates()).toEqual([
-      true,
-      true,
-      true,
-    ]);
-
-    host.accordion().closeAll();
-    await render();
-    expect(expandedStates()).toEqual([
-      false,
-      false,
-      false,
-    ]);
-  });
-
   it('should keep a single item open at a time when not multi', async() => {
     headers()[0].click();
     await render();
@@ -188,6 +171,74 @@ describe('IdsAccordionComponent opening and closing', () => {
     ]);
   });
 
+  it('should disable the control buttons when disabled', async() => {
+    host.multi = true;
+    host.disabled = true;
+    await render();
+
+    expect(controlButton('expand')?.disabled).toBe(true);
+    expect(controlButton('collapse')?.disabled).toBe(true);
+  });
+});
+
+describe('IdsAccordionComponent public API', () => {
+  it('should open and close all items through the public API', async() => {
+    host.multi = true;
+    await render();
+
+    host.accordion().openAll(apiEvent());
+    await render();
+    expect(expandedStates()).toEqual([
+      true,
+      true,
+      true,
+    ]);
+
+    host.accordion().closeAll(apiEvent());
+    await render();
+    expect(expandedStates()).toEqual([
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('should open and close all items through the public API without an event', async() => {
+    host.multi = true;
+    await render();
+
+    host.accordion().openAll();
+    await render();
+    expect(expandedStates()).toEqual([
+      true,
+      true,
+      true,
+    ]);
+
+    host.accordion().closeAll();
+    await render();
+    expect(expandedStates()).toEqual([
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it.each([
+    'openAll',
+    'closeAll',
+  ] as const)('should prevent the default action and stop the propagation of the event passed to %s()', async(method) => {
+    host.multi = true;
+    await render();
+    const event = apiEvent();
+    const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
+
+    host.accordion()[method](event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(stopPropagationSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('should not open or close items through the public API when disabled', async() => {
     host.multi = true;
     await render();
@@ -196,8 +247,8 @@ describe('IdsAccordionComponent opening and closing', () => {
 
     host.disabled = true;
     await render();
-    host.accordion().openAll();
-    host.accordion().closeAll();
+    host.accordion().openAll(apiEvent());
+    host.accordion().closeAll(apiEvent());
     await render();
 
     expect(expandedStates()).toEqual([
@@ -205,15 +256,6 @@ describe('IdsAccordionComponent opening and closing', () => {
       false,
       false,
     ]);
-  });
-
-  it('should disable the control buttons when disabled', async() => {
-    host.multi = true;
-    host.disabled = true;
-    await render();
-
-    expect(controlButton('expand')?.disabled).toBe(true);
-    expect(controlButton('collapse')?.disabled).toBe(true);
   });
 });
 
@@ -319,6 +361,147 @@ describe('IdsAccordionComponent keyboard navigation', () => {
     await render();
 
     expect(first.getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
+describe('IdsAccordionComponent control button keyboard handling', () => {
+  beforeEach(async() => {
+    host.multi = true;
+    await render();
+  });
+
+  it.each([
+    'Enter',
+    ' ',
+  ])('should open all items with the "%s" key on the expand all button', async(key) => {
+    const expandBtn = controlButton('expand')!;
+    expandBtn.focus();
+
+    const event = press(expandBtn, key);
+    await render();
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(expandedStates()).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it.each([
+    'Enter',
+    ' ',
+  ])('should close all items with the "%s" key on the collapse all button', async(key) => {
+    host.accordion().openAll(apiEvent());
+    await render();
+    const collapseBtn = controlButton('collapse')!;
+    collapseBtn.focus();
+
+    const event = press(collapseBtn, key);
+    await render();
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(expandedStates()).toEqual([
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('should keep the focus on the control button after the keyboard activation', async() => {
+    const expandBtn = controlButton('expand')!;
+    expandBtn.focus();
+
+    press(expandBtn, 'Enter');
+    await render();
+
+    expect(document.activeElement).toBe(expandBtn);
+  });
+
+  it('should not open or close items with other keys on the control buttons', async() => {
+    const expandBtn = controlButton('expand')!;
+    const collapseBtn = controlButton('collapse')!;
+
+    const expandEvent = press(expandBtn, 'a');
+    await render();
+    expect(expandEvent.defaultPrevented).toBe(false);
+    expect(expandedStates()).toEqual([
+      false,
+      false,
+      false,
+    ]);
+
+    host.accordion().openAll(apiEvent());
+    await render();
+    const collapseEvent = press(collapseBtn, 'a');
+    await render();
+    expect(collapseEvent.defaultPrevented).toBe(false);
+    expect(expandedStates()).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it.each([
+    'Enter',
+    ' ',
+  ])('should not open or close items with the "%s" key on the control buttons when disabled', async(key) => {
+    host.items()[0].open();
+    await render();
+    host.disabled = true;
+    await render();
+
+    press(controlButton('expand')!, key);
+    await render();
+    expect(expandedStates()).toEqual([
+      true,
+      false,
+      false,
+    ]);
+
+    press(controlButton('collapse')!, key);
+    await render();
+    expect(expandedStates()).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+});
+
+describe('IdsAccordionComponent control button event propagation', () => {
+  beforeEach(async() => {
+    host.multi = true;
+    await render();
+  });
+
+  it.each([
+    [
+      'expand',
+      'Enter',
+    ],
+    [
+      'expand',
+      ' ',
+    ],
+    [
+      'collapse',
+      'Enter',
+    ],
+    [
+      'collapse',
+      ' ',
+    ],
+  ] as const)('should not let the "%s" button\'s "%s" keydown bubble out of the button', async(id, key) => {
+    const bubbledListener = jest.fn();
+    element.addEventListener('keydown', bubbledListener);
+
+    press(controlButton(id)!, key);
+    await render();
+
+    expect(bubbledListener).not.toHaveBeenCalled();
+    element.removeEventListener('keydown', bubbledListener);
   });
 });
 

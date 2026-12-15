@@ -8,6 +8,8 @@
       [disabled]="disabled()"
       [variant]="btnVariant()"
       [size]="btnSize()"
+      (keydown.space)="openAll($event)"
+      (keydown.enter)="openAll($event)"
       (click)="openAll()"
     >
       {{ expandBtnLabel() }}
@@ -20,6 +22,8 @@
       [disabled]="disabled()"
       [variant]="btnVariant()"
       [size]="btnSize()"
+      (keydown.space)="closeAll($event)"
+      (keydown.enter)="closeAll($event)"
       (click)="closeAll()"
     >
       {{ collapseBtnLabel() }}

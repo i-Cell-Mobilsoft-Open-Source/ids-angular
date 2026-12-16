@@ -2,6 +2,7 @@ import { SideNavActiveIndicatorExampleComponent } from './side-nav-active-indica
 import { SideNavBasicExampleComponent } from './side-nav-basic-example/side-nav-basic-example.component';
 import { SideNavDisabledExampleComponent } from './side-nav-disabled-example/side-nav-disabled-example.component';
 import { SideNavIconOnlyExampleComponent } from './side-nav-icon-only-example/side-nav-icon-only-example.component';
+import { SideNavIconOnlyNestedExampleComponent } from './side-nav-icon-only-nested-example/side-nav-icon-only-nested-example.component';
 import { SideNavIconsExampleComponent } from './side-nav-icons-example/side-nav-icons-example.component';
 import { SideNavNestedExampleComponent } from './side-nav-nested-example/side-nav-nested-example.component';
 import { SideNavSemanticExampleComponent } from './side-nav-semantic-example/side-nav-semantic-example.component';
@@ -117,6 +118,18 @@ export const SIDE_NAV_EXAMPLES: IdsExampleDef[] = [
       {
         HTMLpath: 'assets/examples/side-nav/side-nav-icon-only-example/side-nav-icon-only-example.component.html',
         TSpath: 'assets/examples/side-nav/side-nav-icon-only-example/side-nav-icon-only-example.component.ts',
+      },
+    ],
+  },
+  {
+    id: 'side-nav-icon-only-nested',
+    title: 'EXAMPLES.SIDE_NAV.ICON_ONLY_NESTED.TITLE',
+    description: 'EXAMPLES.SIDE_NAV.ICON_ONLY_NESTED.DESCRIPTION',
+    component: SideNavIconOnlyNestedExampleComponent,
+    files: [
+      {
+        HTMLpath: 'assets/examples/side-nav/side-nav-icon-only-nested-example/side-nav-icon-only-nested-example.component.html',
+        TSpath: 'assets/examples/side-nav/side-nav-icon-only-nested-example/side-nav-icon-only-nested-example.component.ts',
       },
     ],
   },

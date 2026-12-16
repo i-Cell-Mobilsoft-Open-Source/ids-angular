@@ -26,10 +26,10 @@
   --ids-comp-dialog-container-size-gap-compact: var(--ids-smc-reference-container-gap-24);
   --ids-comp-dialog-container-size-gap-dense: var(--ids-smc-reference-container-gap-24);
   --ids-comp-dialog-container-size-gap-spacious: var(--ids-smc-reference-container-gap-24);
-  --ids-comp-dialog-container-size-min-height-comfortable: var(--ids-smc-reference-container-size-height-256);
-  --ids-comp-dialog-container-size-min-height-compact: var(--ids-smc-reference-container-size-height-256);
-  --ids-comp-dialog-container-size-min-height-dense: var(--ids-smc-reference-container-size-height-256);
-  --ids-comp-dialog-container-size-min-height-spacious: var(--ids-smc-reference-container-size-height-256);
+  --ids-comp-dialog-container-size-min-height-comfortable: var(--ids-smc-reference-container-size-height-none);
+  --ids-comp-dialog-container-size-min-height-compact: var(--ids-smc-reference-container-size-height-none);
+  --ids-comp-dialog-container-size-min-height-dense: var(--ids-smc-reference-container-size-height-none);
+  --ids-comp-dialog-container-size-min-height-spacious: var(--ids-smc-reference-container-size-height-none);
   --ids-comp-dialog-container-size-padding-x-comfortable: var(--ids-smc-reference-container-padding-20);
   --ids-comp-dialog-container-size-padding-x-compact: var(--ids-smc-reference-container-padding-20);
   --ids-comp-dialog-container-size-padding-x-dense: var(--ids-smc-reference-container-padding-20);

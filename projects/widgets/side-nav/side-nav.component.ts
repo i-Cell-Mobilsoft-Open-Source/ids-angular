@@ -71,5 +71,6 @@ export class IdsSideNavComponent extends ComponentBaseWithDefaults<IdsSideNavDef
     this.appearance(),
     this.variant(),
     this.size(),
+    this.hasLabel() ? null : 'collapsed',
   ]));
 }

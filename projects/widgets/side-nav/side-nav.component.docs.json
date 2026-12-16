@@ -6,6 +6,13 @@
     },
     "type": "IdsSideNavAppearanceType"
   },
+  "hasLabel": {
+    "description": {
+      "en": "Whether the labels of the side nav items are shown. When false (icon-only mode), the children of an expandable item are shown in an overlay panel opened by hover, click or keyboard, instead of the inline expansion. The parent item is the first entry of the panel.",
+      "hu": "Megjelenjenek-e a menüpontok feliratai. Ha hamis (csak ikonos mód), a lenyitható menüpontok gyerekei a lenyitás helyett egy hoverre, kattintásra vagy billentyűvel nyíló felugró panelben jelennek meg. A panel első eleme maga a szülő menüpont."
+    },
+    "type": "boolean"
+  },
   "size": {
     "description": {
       "en": "Side nav size.",

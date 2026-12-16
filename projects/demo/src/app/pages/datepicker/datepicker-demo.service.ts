@@ -1,4 +1,5 @@
 import { WidgetDocsService } from '../../services/widget-docs.service';
+import { getInputClearControlConfig } from '../form-field/form-field-demo-shared';
 
 import { inject, Injectable } from '@angular/core';
 import { FormControl } from '@angular/forms';
@@ -11,7 +12,7 @@ import { getDefaultFromDemoConfig } from '@demo-utils/get-defaults-from-demo-con
 import { getDemoApiTitle } from '@demo-utils/get-demo-api-title';
 import { IdsSize, IdsSizeType } from '@i-cell/ids-angular/core';
 import { IDS_DATEPICKER_DEFAULT_CONFIG_FACTORY, IdsDatepickerView, IdsDatepickerViewType } from '@i-cell/ids-angular/datepicker';
-import { IDS_FORM_FIELD_DEFAULT_CONFIG_FACTORY, IDS_INPUT_DEFAULT_CONFIG_FACTORY } from '@i-cell/ids-angular/forms';
+import { IDS_FORM_FIELD_DEFAULT_CONFIG_FACTORY } from '@i-cell/ids-angular/forms';
 import { IdsOverlayPanelAppearance, IdsOverlayPanelAppearanceType } from '@i-cell/ids-angular/overlay-panel';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -23,7 +24,6 @@ const INPUT_DOCS_PATH = 'forms/components/input/input.directive.docs.json';
 
 const formFieldDefaultConfig = IDS_FORM_FIELD_DEFAULT_CONFIG_FACTORY();
 const datepickerDefaultConfig = IDS_DATEPICKER_DEFAULT_CONFIG_FACTORY();
-const inputDefaultConfig = IDS_INPUT_DEFAULT_CONFIG_FACTORY();
 
 type FormFieldInputControls = {
   size: IdsSizeType,
@@ -115,23 +115,7 @@ export class DatepickerDemoService {
       default: datepickerDefaultConfig.yearsPerPage,
       control: DemoControl.NUMBER,
     },
-    clearable: {
-      description: this._widgetDocs.getDescription(INPUT_DOCS_PATH, 'clearable', 'Whether the input shows a clear button.'),
-      type: 'boolean',
-      default: inputDefaultConfig.clearable,
-      control: DemoControl.SWITCH,
-    },
-    ariaLabelClear: {
-      description: this._widgetDocs.getDescription(
-        INPUT_DOCS_PATH,
-        'ariaLabelClear',
-        'Tooltip label and aria-label for the clear button.',
-      ),
-      type: 'string',
-      default: '',
-      demoDefault: 'clear',
-      control: DemoControl.TEXT,
-    },
+    ...getInputClearControlConfig(this._widgetDocs, '(idsInput)'),
     disabled: {
       description: this._widgetDocs.getDescription([
         DATEPICKER_DOCS_PATH,

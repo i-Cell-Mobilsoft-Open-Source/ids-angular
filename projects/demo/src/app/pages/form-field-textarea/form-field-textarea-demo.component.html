@@ -22,6 +22,8 @@
               [required]="_formFieldDemoService.inputModel.required"
               [canHandleSuccessState]="_formFieldDemoService.inputModel.canHandleSuccessState"
               [name]="_formFieldDemoService.inputModel.name"
+              [clearable]="_formFieldDemoService.inputModel.clearable"
+              [ariaLabelClear]="_formFieldDemoService.inputModel.ariaLabelClear"
               [formControl]="_formFieldDemoService.textarea"
             ></textarea>
             <ids-hint-message>{{ _formFieldDemoService.formFieldHelperModel.hintMessage }}</ids-hint-message>
@@ -60,7 +62,7 @@
       />
       <app-control-table
         controls
-        controlName="Form field"
+        controlName="Textarea"
         configType="input"
         [controlConfig]="_formFieldDemoService.textareaInputControlConfig"
         [(model)]="_formFieldDemoService.inputModel"

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { IdsDatepickerDirective, IdsDatepickerTriggerComponent } from '@i-cell/ids-angular/datepicker';
-import { IdsFormFieldComponent, IdsInputDirective, IdsLabelDirective, IdsSuffixDirective } from '@i-cell/ids-angular/forms';
+import { IdsFormFieldActionDirective, IdsFormFieldComponent, IdsInputDirective, IdsLabelDirective } from '@i-cell/ids-angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
@@ -10,10 +10,10 @@ import { TranslateModule } from '@ngx-translate/core';
     FormsModule,
     IdsDatepickerDirective,
     IdsDatepickerTriggerComponent,
+    IdsFormFieldActionDirective,
     IdsFormFieldComponent,
     IdsInputDirective,
     IdsLabelDirective,
-    IdsSuffixDirective,
     ReactiveFormsModule,
     TranslateModule,
   ],

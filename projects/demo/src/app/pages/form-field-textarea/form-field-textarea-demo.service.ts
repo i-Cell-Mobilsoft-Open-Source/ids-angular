@@ -4,6 +4,7 @@ import {
   FormFieldInputControls,
   FormFieldTextareaHelperControls,
   getFormFieldInputControlConfig,
+  getInputClearControlConfig,
   InputInputControls,
 } from '../form-field/form-field-demo-shared';
 
@@ -96,6 +97,7 @@ export class FormFieldTextareaDemoService {
       default: '',
       control: DemoControl.TEXT,
     },
+    ...getInputClearControlConfig(this._widgetDocs),
   };
 
   public readonly textareaPropControlConfig: DemoControlConfig<unknown> = {

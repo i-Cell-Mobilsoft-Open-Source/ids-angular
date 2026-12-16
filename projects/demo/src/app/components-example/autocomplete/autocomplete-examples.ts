@@ -1,3 +1,4 @@
+import { AutocompleteClearableExampleComponent } from './autocomplete-clearable-example/autocomplete-clearable-example.component';
 import { AutocompleteFormControlExampleComponent } from './autocomplete-form-control-example/autocomplete-form-control-example.component';
 import { AutocompleteLimitExampleComponent } from './autocomplete-limit-example/autocomplete-limit-example.component';
 import { AutocompleteMinCharsExampleComponent } from './autocomplete-min-chars-example/autocomplete-min-chars-example.component';
@@ -116,6 +117,18 @@ export const AUTOCOMPLETE_EXAMPLES: IdsExampleDef[] = [
       {
         HTMLpath: 'assets/examples/autocomplete/autocomplete-preselected-example/autocomplete-preselected-example.component.html',
         TSpath: 'assets/examples/autocomplete/autocomplete-preselected-example/autocomplete-preselected-example.component.ts',
+      },
+    ],
+  },
+  {
+    id: 'autocomplete-clearable',
+    title: 'EXAMPLES.AUTOCOMPLETE.CLEARABLE.TITLE',
+    description: 'EXAMPLES.AUTOCOMPLETE.CLEARABLE.DESCRIPTION',
+    component: AutocompleteClearableExampleComponent,
+    files: [
+      {
+        HTMLpath: 'assets/examples/autocomplete/autocomplete-clearable-example/autocomplete-clearable-example.component.html',
+        TSpath: 'assets/examples/autocomplete/autocomplete-clearable-example/autocomplete-clearable-example.component.ts',
       },
     ],
   },

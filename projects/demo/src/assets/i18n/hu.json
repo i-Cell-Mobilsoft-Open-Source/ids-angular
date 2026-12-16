@@ -304,6 +304,13 @@
           "FORM_CONTROL_ASYNC_LABEL": "Gyümölcs (model driven, aszinkron opciók, 10 másodperces késleltetés)",
           "FORM_CONTROL_ASYNC_HINT": "Előre kiválasztva FormControl-lal, miközben az opciók szimulált kérésből töltődnek."
         }
+      },
+      "CLEARABLE": {
+        "TITLE": "Érték(ek) törlése",
+        "DESCRIPTION": "A törlés gomb mindig elérhető, így a kiválasztott érték(ek) egy kattintással törölhető(k) a mezőből. A gomb címkéje az ariaLabelClear bemenettel adható meg.",
+        "CONTENT": {
+          "CLEAR": "Törlés"
+        }
       }
     },
     "SELECT": {
@@ -405,7 +412,7 @@
       },
       "CLEARABLE": {
         "TITLE": "Érték(ek) törlése",
-        "DESCRIPTION": "A clearable beállítással a kiválasztott érték törölhető a triggerből egy kattintással.",
+        "DESCRIPTION": "A clearable beállítással a kiválasztott érték(ek) egy kattintással törölhető(k) a mezőből. A gomb címkéje az ariaLabelClear bemenettel adható meg. A clearable alapértéke globálisan az IDS_SELECT_DEFAULT_CONFIG tokennel módosítható.",
         "CONTENT": {
           "CLEAR": "Törlés"
         }
@@ -856,6 +863,15 @@
           "TOGGLE_REQUIRED": "Kötelező kapcsoló",
           "SUBMIT": "Küldés"
         }
+      },
+      "CLEARABLE": {
+        "TITLE": "Érték törlése",
+        "DESCRIPTION": "A clearable beállítással az érték egy kattintással törölhető a mezőből. A gomb címkéje az ariaLabelClear bemenettel adható meg. A clearable alapértéke globálisan az IDS_INPUT_DEFAULT_CONFIG tokennel módosítható.",
+        "CONTENT": {
+          "CLEAR": "Törlés",
+          "LABEL_CLEARABLE": "Törölhető",
+          "LABEL_NOT_CLEARABLE": "Nem törölhető"
+        }
       }
     },
     "FORM_FIELD_TEXTAREA": {
@@ -900,6 +916,15 @@
           "PLACEHOLDER_COMPACT": "Compact",
           "PLACEHOLDER_COMFORTABLE": "Comfortable",
           "PLACEHOLDER_SPACIOUS": "Spacious"
+        }
+      },
+      "CLEARABLE": {
+        "TITLE": "Érték törlése",
+        "DESCRIPTION": "A clearable beállítással az érték egy kattintással törölhető a mezőből. A gomb címkéje az ariaLabelClear bemenettel adható meg. A clearable alapértéke globálisan az IDS_INPUT_DEFAULT_CONFIG tokennel módosítható.",
+        "CONTENT": {
+          "CLEAR": "Törlés",
+          "LABEL_CLEARABLE": "Törölhető",
+          "LABEL_NOT_CLEARABLE": "Nem törölhető"
         }
       }
     },
@@ -1731,9 +1756,11 @@
       },
       "CLEARABLE": {
         "TITLE": "Érték törlése",
-        "DESCRIPTION": "Az idsInput clearable beállításával a dátum egy kattintással törölhető a mezőből.",
+        "DESCRIPTION": "Az idsInput clearable beállításával a dátum egy kattintással törölhető a mezőből. A gomb címkéje az ariaLabelClear bemenettel adható meg; ha üres, a címke az IdsDatepickerIntl-ből származik. A clearable alapértéke globálisan az IDS_INPUT_DEFAULT_CONFIG tokennel módosítható.",
         "CONTENT": {
-          "CLEAR": "Törlés"
+          "CLEAR": "Törlés",
+          "LABEL_NG_MODEL": "Dátum (template driven)",
+          "LABEL_FORM_CONTROL": "Dátum (model driven)"
         }
       }
     },

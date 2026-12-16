@@ -29,6 +29,8 @@
               [required]="_formFieldDemoService.inputModel.required"
               [canHandleSuccessState]="_formFieldDemoService.inputModel.canHandleSuccessState"
               [name]="_formFieldDemoService.inputModel.name"
+              [clearable]="_formFieldDemoService.inputModel.clearable"
+              [ariaLabelClear]="_formFieldDemoService.inputModel.ariaLabelClear"
               [(ngModel)]="_formFieldDemoService.input"
             />
             @if (_formFieldDemoService.formFieldHelperModel.hasSuffix) {
@@ -64,6 +66,8 @@
             <input
               idsInput
               [placeholder]="_formFieldDemoService.inputModel.placeholder"
+              [clearable]="_formFieldDemoService.inputModel.clearable"
+              [ariaLabelClear]="_formFieldDemoService.inputModel.ariaLabelClear"
               [formControl]="_formFieldDemoService.dynamicInput"
             />
             <ids-error-message>
@@ -95,7 +99,7 @@
       />
       <app-control-table
         controls
-        controlName="Form field"
+        controlName="Input"
         configType="input"
         [controlConfig]="_formFieldDemoService.inputInputControlConfig"
         [(model)]="_formFieldDemoService.inputModel"

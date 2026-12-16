@@ -1,4 +1,5 @@
 import { WidgetDocsService } from '../../services/widget-docs.service';
+import { getAriaLabelClearControl, getClearableControl } from '../form-field/form-field-demo-shared';
 
 import { inject, Injectable } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
@@ -34,8 +35,8 @@ type SelectInputControls = {
   readonly: boolean;
   'aria-label': string;
   'aria-labelledby': string;
-  ariaLabelClear: string;
   clearable: boolean;
+  ariaLabelClear: string;
   typeaheadDebounceInterval: number;
   canHandleSuccessState: boolean;
   tabIndex: number;
@@ -120,22 +121,8 @@ export class SelectDemoService {
       default: '-',
       demoDefault: 'animal',
     },
-    clearable: {
-      description: this._widgetDocs.getDescription(SELECT_DOCS_PATH, 'clearable', 'Whether the select is clearable or not.'),
-      type: 'boolean',
-      default: selectDefaultConfig.clearable,
-      control: DemoControl.SWITCH,
-    },
-    ariaLabelClear: {
-      description: this._widgetDocs.getDescription(
-        SELECT_DOCS_PATH,
-        'ariaLabelClear',
-        'Tooltip label and aria-Label for the clear button.',
-      ),
-      type: 'string',
-      default: '',
-      demoDefault: 'clear',
-    },
+    clearable: getClearableControl(this._widgetDocs, SELECT_DOCS_PATH, selectDefaultConfig.clearable),
+    ariaLabelClear: getAriaLabelClearControl(this._widgetDocs, SELECT_DOCS_PATH),
     typeaheadDebounceInterval: {
       description: this._widgetDocs.getDescription(
         SELECT_DOCS_PATH,

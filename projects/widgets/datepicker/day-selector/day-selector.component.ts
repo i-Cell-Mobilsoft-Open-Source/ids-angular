@@ -34,8 +34,6 @@ export class IdsDaySelectorComponent extends IdsCalendarPage {
   });
 
   protected _currentMonth = computed<Date>(() => startOfMonth(this.focusedDate()));
-  protected _previousMonth = computed<Date>(() => addMonths(this._currentMonth(), -1));
-  protected _nextMonth = computed<Date>(() => addMonths(this._currentMonth(), 1));
 
   protected _gridStartDate = computed(() => startOfWeek(this._currentMonth(), firstDayOfWeekOffset));
   protected _gridEndDate = computed(() => endOfWeek(endOfMonth(this._currentMonth()), firstDayOfWeekOffset));

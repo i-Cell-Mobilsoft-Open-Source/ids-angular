@@ -187,7 +187,7 @@ export class IdsCalendarComponent extends ComponentBaseWithDefaults<object> impl
     this._view.set(this._switchViewTarget());
   }
 
-  private _setFocusedDate(date: Date | null): void {
+  private _setFocusedDate(date: Date): void {
     const safeValue = isValidDate(date) ? date : new Date();
     this._focusedDate.set(clampDate(safeValue, this.min(), this.max()));
     this._cdRef.markForCheck();

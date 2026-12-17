@@ -6,7 +6,7 @@ import { IDS_DATE_FORMATTER } from './tokens/date-formatter';
 import { IDS_DATE_PARSER } from './tokens/date-parser';
 import { IdsDatepickerViewType } from './types/datepicker-view';
 
-import { afterNextRender, booleanAttribute, ComponentRef, computed, Directive, effect, ElementRef, forwardRef, inject, Injector, input, OnChanges, output, signal, SimpleChanges, ViewContainerRef } from '@angular/core';
+import { afterNextRender, booleanAttribute, ComponentRef, computed, Directive, effect, ElementRef, forwardRef, inject, Injector, input, OnChanges, OnDestroy, output, signal, SimpleChanges, ViewContainerRef } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator, ValidatorFn, Validators } from '@angular/forms';
 import { compareDates, deserializeDate, DirectiveBaseWithDefaults, equalDates, getValidDateOrNull, isValidDate } from '@i-cell/ids-angular/core';
 import { IdsFormFieldComponent, IdsInputClearHandler } from '@i-cell/ids-angular/forms';
@@ -41,7 +41,7 @@ const defaultConfig = IDS_DATEPICKER_DEFAULT_CONFIG_FACTORY();
   exportAs: 'idsDatepicker',
 })
 export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepickerDefaultConfig>
-  implements OnChanges, ControlValueAccessor, Validator, IdsInputClearHandler {
+  implements OnChanges, OnDestroy, ControlValueAccessor, Validator, IdsInputClearHandler {
 
   protected override _defaultConfig = this._getDefaultConfig(defaultConfig, IDS_DATEPICKER_DEFAULT_CONFIG);
   protected override _hostClasses = signal('');
@@ -100,7 +100,7 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
   });
 
   public openedInput = input<boolean, unknown>(false, { transform: booleanAttribute, alias: 'opened' });
-  private _opened = signal(this.openedInput() ?? false);
+  private _opened = signal(this.openedInput());
   public opened = this._opened.asReadonly();
 
   public monthSelected = output<Date>();
@@ -143,7 +143,7 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
   private _validator = Validators.compose([this._dateFormatValidator, this._minValidator, this._maxValidator]) as ValidatorFn;
 
   public ngOnChanges(changes: SimpleChanges): void {
-    if ('opened' in changes) {
+    if ('openedInput' in changes) {
       if (this.openedInput()) {
         this.open();
       } else {
@@ -153,6 +153,11 @@ export class IdsDatepickerDirective extends DirectiveBaseWithDefaults<IdsDatepic
     if (('minDate' in changes && !changes['minDate'].firstChange) || ('maxDate' in changes && !changes['maxDate'].firstChange)) {
       this._onValidatorChange();
     }
+  }
+
+  public ngOnDestroy(): void {
+    this._overlayCloseSub.unsubscribe();
+    this._disposeOverlay();
   }
 
   // #region Value accessor implementation

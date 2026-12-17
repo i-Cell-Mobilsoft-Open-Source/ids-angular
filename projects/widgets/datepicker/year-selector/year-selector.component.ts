@@ -48,9 +48,8 @@ export class IdsYearSelectorComponent extends IdsCalendarPage {
 
   public override hasPreviousPage(): boolean {
     const min = Number.isFinite(this.min()?.getFullYear()) ? this.min()!.getFullYear() : Number.NEGATIVE_INFINITY;
-    const firstYearOnPage = Number.isFinite(this._firstYearOnPage()) ? this._firstYearOnPage() : Number.NEGATIVE_INFINITY;
 
-    return firstYearOnPage > min;
+    return this._firstYearOnPage() > min;
   }
 
   public override gotoPreviousPage(): void {
@@ -61,8 +60,7 @@ export class IdsYearSelectorComponent extends IdsCalendarPage {
 
   public override hasNextPage(): boolean {
     const max = Number.isFinite(this.max()?.getFullYear()) ? this.max()!.getFullYear() : Number.POSITIVE_INFINITY;
-    const firstYearOnPage = this._firstYearOnPage();
-    const lastYearOnPage = Number.isFinite(firstYearOnPage) ? firstYearOnPage + this.yearsPerPage() - 1 : Number.POSITIVE_INFINITY;
+    const lastYearOnPage = this._firstYearOnPage() + this.yearsPerPage() - 1;
 
     return lastYearOnPage < max;
   }

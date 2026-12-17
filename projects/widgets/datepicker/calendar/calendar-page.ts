@@ -53,10 +53,7 @@ export abstract class IdsCalendarPage implements AfterViewInit {
 
   private _moveFocusToCurrent(): void {
     afterNextRender(() => {
-      const focusedDayButton = this._element.nativeElement.querySelector(this._calendarButtonSelector) as HTMLButtonElement;
-      if (focusedDayButton) {
-        focusedDayButton.focus();
-      }
+      (this._element.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(this._calendarButtonSelector)?.focus();
     }, { injector: this._injector });
   }
 }
